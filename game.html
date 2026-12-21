@@ -142,7 +142,7 @@ function connectBroker(){try{
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
     if(m.t==='craft'){craftHeart(false)}
-    if(m.t==='give'){if(m.id==='shard'){got.add(8);questUI();log('💎 '+m.name+' gave you the last heart piece! ('+got.size+'/8)')}else{addItem(m.id,true);log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter()}}
+    if(m.t==='give'){if(m.id==='shard'){got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter()}}
     if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
     if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
@@ -165,7 +165,7 @@ if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'p
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='craft'){craftHeart(false)}
-if(m.t==='give'){if(m.id==='shard'){got.add(8);questUI();log('💎 '+m.name+' gave you the last heart piece! ('+got.size+'/8)')}else{addItem(m.id,true);log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter()}}
+if(m.t==='give'){if(m.id==='shard'){got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter()}}
 if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
@@ -209,7 +209,7 @@ function addItem(id,gifted){inventory.push({id:id,gifted:!!gifted});heldIdx=inve
 function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','shard'].includes(it.id))return;const gid=it.id;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives '+ITEMS[gid].name.toLowerCase()+' to '+(role==='boy'?'luna':'rets')+'*';me.actionT=Date.now()+3500;
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
- publish({t:'give',id:gid});publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
+ publish({t:'give',id:gid});setTimeout(()=>publish({t:'give',id:gid}),600);setTimeout(()=>publish({t:'give',id:gid}),1400);publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
 
 function openQuestLetter(){let d=document.getElementById('questLetter');
  if(!d){d=document.createElement('div');d.id='questLetter';
