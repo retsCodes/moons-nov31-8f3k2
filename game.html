@@ -124,7 +124,7 @@ function collect(h,by){if(got.has(h.id))return;got.add(h.id);questUI();
 // ---------- live sync ----------
 const topic='monthsary-pixel-park/'+room;
 let client=null;
-const brokers=['wss://broker.emqx.io:8084/mqtt'];
+const brokers=['wss://broker.hivemq.com:8884/mqtt'];
 let brokerIdx=0;
 function connectBroker(){try{
   client=mqtt.connect(brokers[brokerIdx],
