@@ -185,11 +185,11 @@ function wireConn(c){peerConn=c;
  c.on('open',()=>{ntfyOn=false;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})});
  c.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}handleMsg(m)});
  c.on('close',()=>{peerConn=null})}
-connectBroker();
+connectNtfy();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
-else if(ntfyOn){const u='https://ntfy.sh/'+topic.replace(/\//g,'-')+'/publish?message='+encodeURIComponent('PP:'+s);fetch(u,{mode:'no-cors'}).catch(()=>{const im=new Image();im.src=u})}}
+else if(ntfyOn&&ntfyWs&&ntfyWs.readyState===1)ntfyWs.send('PP:'+s)}
 setInterval(()=>publish({t:'pos'}),3000);
 addEventListener('beforeunload',()=>publish({t:'bye'}));
 function setStatus(s){document.getElementById('status').textContent=s}
@@ -559,5 +559,5 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
 }
 frame();questUI();
 if(role==='boy'){inventory.push({id:'letter'},{id:'shard'});heldIdx=0}invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 8 heart shards together!'
-  :'You are luna. Find rets, then hunt the 10 hearts together!');
+  :'You are luna. Find rets, then hunt the 8 heart shards!');
 </script></body></html>
