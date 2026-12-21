@@ -147,7 +147,7 @@ if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
- const myId='pixelpark-'+room+'-'+role, otherId='pixelpark-'+room+'-'+(role==='boy'?'luna':'rets');
+ const myId='pixelpark-'+room+'-'+role, otherId='pixelpark-'+room+'-'+(role==='boy'?'girl':'boy');
  const peer=new Peer(myId,{debug:0});
  peer.on('open',()=>{if(role==='girl'){const c=peer.connect(otherId,{reliable:true});wireConn(c)}
    setTimeout(()=>{if(!peerConn||!peerConn.open)connectNtfy()},6000)});
@@ -185,7 +185,7 @@ const COMMANDS={
 let bursts=[];
 function runCommand(name,arg,fromMe,who){
  const c=COMMANDS[name];if(!c)return false;
- const targetName=arg||(role==='boy'?'luna':'rets');
+ const targetName=arg||(role==='boy'?'girl':'boy');
  log('✨ '+who+' '+c.text+(c.target?' '+targetName:'')+' '+c.icon);
  const anchor=(who===me.name)?me:(partner||me);
  bursts.push({x:anchor.x,y:anchor.y-90,icon:c.icon,t:Date.now()});
