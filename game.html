@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pixel Park Café</title>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input{-webkit-user-select:text;user-select:text}body{margin:0;font-family:ui-rounded,system-ui,sans-serif;background:#fff3e4;color:#5b3a42;text-align:center}
@@ -49,7 +49,7 @@ canvas{width:min(100%,calc((100dvh - 555px)*1.4545));min-width:260px}
 <div id="wrap">
 <h1>🌸 Pixel Park Café 🌷</h1>
 <div id="status">Connecting…</div>
-<div id="quest">💗 Quest: collect the 10 hidden hearts together — 0/10</div>
+<div id="quest">💗 Quest: collect 10 heart shards together — 0/10</div>
 <canvas id="cv" width="960" height="660"></canvas>
 <div id="pad">
 <span></span><button data-k="up">▲</button><span></span>
@@ -95,12 +95,31 @@ const hearts=[
  {id:9,map:'cafe',x:510,y:275},{id:10,map:'cafe',x:150,y:250}];
 const got=new Set();
 function questUI(){document.getElementById('quest').textContent=
-  '💗 Quest: collect the 10 hidden hearts together — '+got.size+'/10';
-  if(got.size===10&&!questDone){questDone=true;
-    log('🎉 Quest complete! All 10 hearts found. Happy monthsary!');
-    setStatus('🎉 Quest complete! All 10 hearts found together!');}}
+  '💗 Quest: collect 10 heart shards together — '+got.size+'/10';
+  if(got.size===10&&!questDone){log('💎 All 10 shards found! Craft the heart together!');showCraft()}}
+
+let crafted=false;
+function showCraft(){if(crafted)return;let b=document.getElementById('craftBtn');
+ if(!b){b=document.createElement('button');b.id='craftBtn';b.textContent='💗 Craft the Heart';
+  b.style.cssText='margin:6px auto;background:#d16b8c;font-size:17px;padding:14px 22px';
+  b.onclick=()=>{craftHeart(true)};document.getElementById('quest').after(b)}b.style.display='block'}
+function craftHeart(fromMe){if(crafted)return;crafted=true;questDone=true;
+ const b=document.getElementById('craftBtn');if(b)b.style.display='none';
+ setStatus('🎉 You crafted the heart together! Happy monthsary!');
+ log('💗✨ The 10 shards became one heart. Happy monthsary, rets & luna!');
+ confettiBurst();if(fromMe)publish({t:'craft'})}
+let confetti=[];
+function confettiBurst(){const cols=['#f2608a','#ffd166','#8ecae6','#b8f1cc','#e0aaff'];
+ for(let i=0;i<160;i++)confetti.push({x:Math.random()*640,y:-20-Math.random()*160,
+  vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2.5,s:4+Math.random()*6,
+  c:cols[i%cols.length],r:Math.random()*6.28,t:Date.now()})}
+function drawConfetti(){const now=Date.now();confetti=confetti.filter(c=>now-c.t<6000&&c.y<460);
+ for(const c of confetti){c.x+=c.vx;c.y+=c.vy;c.r+=.08;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);
+  ctx.fillStyle=c.c;ctx.fillRect(-c.s/2,-c.s/2,c.s,c.s*.62);ctx.restore()}
+ if(crafted){ctx.font='64px sans-serif';ctx.textAlign='center';
+  ctx.fillText('💗',320,120+Math.sin(now/350)*8)}}
 function collect(h,by){if(got.has(h.id))return;got.add(h.id);questUI();
-  log('💗 '+by+' found a heart! ('+got.size+'/10)');}
+  log('💎 '+by+' found a heart shard! ('+got.size+'/10)');if(got.size===10)showCraft();}
 
 // ---------- live sync ----------
 const topic='monthsary-pixel-park/'+room;
@@ -110,7 +129,7 @@ let brokerIdx=0;
 function connectBroker(){try{
   client=mqtt.connect(brokers[brokerIdx],
     {clientId:'pp-'+role+'-'+Math.random().toString(36).slice(2,9),clean:true,connectTimeout:8000,reconnectPeriod:0});
-  const watchdog=setTimeout(()=>{if(!client.connected){if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}else connectNtfy()}},7000);
+  const watchdog=setTimeout(()=>{if(!client.connected){if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}else initPeer()}},7000);
   client.on('connect',()=>{clearTimeout(watchdog);client.subscribe(topic);
     setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');
     publish({t:'hello',hearts:[...got]});});
@@ -122,6 +141,7 @@ function connectBroker(){try{
         log('💗 '+m.name+' joined!')}}
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
+    if(m.t==='craft'){craftHeart(false)}
     if(m.t==='give'){addItem(m.id,true);log('💐 '+m.name+' gave you flowers!')}
     if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
     if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
@@ -144,7 +164,8 @@ if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m
 if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',hearts:[...got]});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
-    if(m.t==='give'){addItem(m.id,true);log('💐 '+m.name+' gave you flowers!')}
+    if(m.t==='craft'){craftHeart(false)}
+if(m.t==='give'){addItem(m.id,true);log('💐 '+m.name+' gave you flowers!')}
 if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
@@ -164,7 +185,7 @@ function wireConn(c){peerConn=c;
  c.on('open',()=>{ntfyOn=false;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})});
  c.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}handleMsg(m)});
  c.on('close',()=>{peerConn=null})}
-initPeer();
+connectBroker();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
@@ -185,7 +206,7 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
 function addItem(id,gifted){inventory.push({id:id,gifted:!!gifted});heldIdx=inventory.length-1;invUI();
  log('🎒 Got '+ITEMS[id].name+' '+ITEMS[id].icon+' (holding it)')}
-function giveFlowers(){const it=inventory[heldIdx];if(!it||it.id!=='flowers'||it.gifted)return;
+function giveFlowers(){const it=inventory[heldIdx];if(!it||it.id!=='flowers')return;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives flowers to luna*';me.actionT=Date.now()+3500;
  log('💐 You gave the flowers to '+(role==='boy'?'luna':'rets'));
  publish({t:'give',id:'flowers'});publish({t:'action',text:'*gives flowers*'});}
@@ -495,7 +516,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     if(Math.hypot(me.x-c.x,me.y-c.y)<80)
       nearSpot={label:'Pet the cat',action:'*pets the cat*',cat:true}}
   const heldIt=inventory[heldIdx];
-  if(heldIt&&heldIt.id==='flowers'&&!heldIt.gifted&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give flowers to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
+  if(heldIt&&heldIt.id==='flowers'&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give flowers to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
   const ib=document.getElementById('interact');
   if(nearSpot){ib.style.display='block';ib.textContent='✨ '+nearSpot.label+' (E)'}
   else ib.style.display='none';
@@ -517,7 +538,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     drawables.push({y:catPos().y+26,fn:drawCat});
     drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
   }else chars.sort((a,b)=>a.p.y-b.p.y).forEach(c=>drawChar(c.p,c.boy));
-  drawBursts();
+  drawBursts();drawConfetti();
   // minimap (park only)
   if(me.map==='park'){ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(528,8,104,72);
     ctx.strokeStyle='#b07a4f';ctx.strokeRect(528,8,104,72);
@@ -527,6 +548,6 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   if(fade>0){ctx.fillStyle='rgba(255,243,228,'+fade+')';ctx.fillRect(0,0,640,440);fade-=0.04}
 }
 frame();questUI();
-invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 hearts together!'
+invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 heart shards together!'
   :'You are luna. Find rets, then hunt the 10 hearts together!');
 </script></body></html>
