@@ -124,7 +124,7 @@ function collect(h,by){if(got.has(h.id))return;got.add(h.id);questUI();
 // ---------- live sync ----------
 const topic='monthsary-pixel-park/'+room;
 let client=null;
-const brokers=['wss://broker.hivemq.com:8884/mqtt'];
+const brokers=['wss://mqtt.eclipseprojects.io:443/mqtt'];
 let brokerIdx=0;
 function connectBroker(){try{
   client=mqtt.connect(brokers[brokerIdx],
@@ -185,7 +185,7 @@ function wireConn(c){peerConn=c;
  c.on('open',()=>{ntfyOn=false;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})});
  c.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}handleMsg(m)});
  c.on('close',()=>{peerConn=null})}
-connectNtfy();
+connectBroker();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
