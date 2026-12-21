@@ -49,7 +49,7 @@ canvas{width:min(100%,calc((100dvh - 555px)*1.4545));min-width:260px}
 <div id="wrap">
 <h1>🌸 Pixel Park Café 🌷</h1>
 <div id="status">Connecting…</div>
-<div id="quest">💗 Quest: collect 10 heart pieces together — 0/10</div>
+<div id="debug" style="font-size:12px;opacity:.75"></div><div id="quest">💗 Quest: collect 10 heart pieces together — 0/10</div>
 <canvas id="cv" width="960" height="660"></canvas>
 <div id="pad">
 <span></span><button data-k="up">▲</button><span></span>
@@ -576,6 +576,10 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   if(fade>0){ctx.fillStyle='rgba(255,243,228,'+fade+')';ctx.fillRect(0,0,640,440);fade-=0.04}
 }
 frame();questUI();
-if(role==='boy'){inventory.push({id:'letter'});heldIdx=0}invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 heart pieces together!'
+if(role==='boy'){inventory.push({id:'letter'});heldIdx=0}
+setInterval(()=>{const el=document.getElementById('debug');if(!el)return;
+ const age=partnerSeen?Math.round((Date.now()-partnerSeen)/1000):'-';
+ el.textContent='sync: '+(client&&client.connected?'connected':'connecting')+' · partner last seen: '+age+'s ago · room '+room},1000);
+invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 heart pieces together!'
   :'You are luna. Find rets, then hunt the 10 heart pieces!');
 </script></body></html>
