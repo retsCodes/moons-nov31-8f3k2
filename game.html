@@ -128,7 +128,7 @@ if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.b
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
 if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
-connectBroker();
+connectNtfy();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(client&&client.connected)client.publish(topic,s);
 else if(ntfyOn)fetch('https://ntfy.sh/'+topic.replace(/\//g,'-'),{method:'POST',body:s}).catch(()=>{})}
