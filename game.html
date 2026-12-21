@@ -146,7 +146,7 @@ if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 connectNtfy();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(client&&client.connected)client.publish(topic,s);
-else if(ntfyOn)fetch('https://ntfy.sh/'+topic.replace(/\//g,'-'),{method:'POST',body:'PP:'+s}).catch(()=>{})}
+else if(ntfyOn){const u='https://ntfy.sh/'+topic.replace(/\//g,'-')+'/publish?message='+encodeURIComponent('PP:'+s);fetch(u,{mode:'no-cors'}).catch(()=>{const im=new Image();im.src=u})}}
 setInterval(()=>publish({t:'pos'}),3000);
 addEventListener('beforeunload',()=>publish({t:'bye'}));
 function setStatus(s){document.getElementById('status').textContent=s}
