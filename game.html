@@ -129,7 +129,7 @@ function connectBroker(){try{
 let ntfyWs=null,ntfyOn=false;
 function connectNtfy(){try{ntfyWs=new WebSocket('wss://ntfy.sh/'+topic.replace(/\//g,'-')+'/ws');
 ntfyWs.onopen=()=>{ntfyOn=true;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find Rich!');publish({t:'hello',hearts:[...got]})};
-ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.message)return;let m;try{m=JSON.parse(d.message)}catch(e){return}handleMsg(m)};
+ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.message)return;let m;try{m=JSON.parse(d.message.replace(/^PP:/,''))}catch(e){return}handleMsg(m)};
 ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync may not.');
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
 function handleMsg(m){if(!m||m.role===role)return;partnerSeen=Date.now();
@@ -144,7 +144,7 @@ if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 connectNtfy();
 function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(client&&client.connected)client.publish(topic,s);
-else if(ntfyOn)fetch('https://ntfy.sh/'+topic.replace(/\//g,'-'),{method:'POST',body:s}).catch(()=>{})}
+else if(ntfyOn)fetch('https://ntfy.sh/'+topic.replace(/\//g,'-'),{method:'POST',body:'PP:'+s}).catch(()=>{})}
 setInterval(()=>publish({t:'pos'}),3000);
 addEventListener('beforeunload',()=>publish({t:'bye'}));
 function setStatus(s){document.getElementById('status').textContent=s}
