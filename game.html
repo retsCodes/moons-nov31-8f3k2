@@ -90,12 +90,13 @@ function collect(h,by){if(got.has(h.id))return;got.add(h.id);questUI();
 // ---------- live sync ----------
 const topic='monthsary-pixel-park/'+room;
 let client=null;
-const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 let brokerIdx=0;
 function connectBroker(){try{
   client=mqtt.connect(brokers[brokerIdx],
     {clientId:'pp-'+role+'-'+Math.random().toString(36).slice(2,9),clean:true,connectTimeout:8000,reconnectPeriod:0});
-  client.on('connect',()=>{client.subscribe(topic);
+  const watchdog=setTimeout(()=>{if(!client.connected){if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}else setStatus('Connection trouble — exploring still works, sync may not.')}},9000);
+  client.on('connect',()=>{clearTimeout(watchdog);client.subscribe(topic);
     setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find Rich!');
     publish({t:'hello',hearts:[...got]});});
   client.on('message',(tp,payload)=>{let m;try{m=JSON.parse(payload)}catch(e){return}
