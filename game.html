@@ -217,7 +217,7 @@ function openQuestLetter(){let d=document.getElementById('questLetter');
   d.innerHTML='<div style="background:#fff8f0;border-radius:20px;max-width:440px;width:100%;padding:22px;text-align:left">'
   +'<h2 style="text-align:center">💌 For luna</h2>'
   +'<p>Hi luna,</p><p>The heart in this park is broken into 10 pieces. Eight are hidden around here, waiting for you to find them.</p>'
-  +'<p>But the last pieces are not hidden anywhere. to finish this quest you must give a part of you. Do /part-of-me to get a part of you. I will do the same, and give you a part of me.</p>'
+  +'<p>But the last pieces are not hidden anywhere. to finish this quest you must give a part of you. Do /partofme to get a part of you. I will do the same, and give you a part of me.</p>'
   +'<p>— rets</p><button onclick="document.getElementById(\'questLetter\').style.display=\'none\'" style="display:block;margin:12px auto">Close</button></div>';
   document.body.appendChild(d)}d.style.display='flex'}
 
@@ -231,7 +231,7 @@ function partOfMe(){if(partUsed){log('💗 You already gave a part of you.');ret
  if(role==='girl'){got.add(9);questUI();log('💎✨ luna gave a part of her heart! ('+got.size+'/10)');
   publish({t:'heart',id:9});if(got.size===10)showCraft()}
  else{addItem('shard',true);log('💎✨ You got rets\' heart piece. Give it to luna!')}
- publish({t:'cmd',cmd:'part-of-me'})}
+ publish({t:'cmd',cmd:'partofme'})}
 function sendEmote(i){me.emote=i;me.emoteT=Date.now()+4000;log(me.name+' sent an emote');publish({t:'emote',idx:i})}
 
 const COMMANDS={
@@ -247,7 +247,7 @@ const COMMANDS={
  'photo':{icon:'📸✨',text:'takes a photo with',target:true}};
 let bursts=[];
 function runCommand(name,arg,fromMe,who){
- if(name==='part-of-me'){if(fromMe)partOfMe();else log('✨💗 '+who+' gave a part of their heart!');return true}
+ if(name==='partofme'){if(fromMe)partOfMe();else log('✨💗 '+who+' gave a part of their heart!');return true}
  const c=COMMANDS[name];if(!c)return false;
  const targetName=arg||(role==='boy'?'girl':'boy');
  log('✨ '+who+' '+c.text+(c.target?' '+targetName:'')+' '+c.icon);
