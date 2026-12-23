@@ -93,7 +93,7 @@ const hearts=[
  {id:5,map:'park',x:600,y:1150},{id:6,map:'park',x:1320,y:920},
  {id:7,map:'cafe',x:510,y:275},{id:8,map:'park',x:1605,y:1210},
 ];
-const got=new Set();
+const got=new Set();let questStarted=false;
 function questUI(){document.getElementById('quest').textContent=
   '💗 Quest: collect 10 heart pieces together — '+got.size+'/10';
   if(got.size===10&&!questDone){log('💎 All 10 pieces found! Craft the heart together!');showCraft()}}
@@ -148,7 +148,7 @@ function connectBroker(){try{
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
     if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-    if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+    if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -171,7 +171,7 @@ if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -235,12 +235,12 @@ function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter',
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
  publish({t:'give',id:gid});setTimeout(()=>publish({t:'give',id:gid}),600);setTimeout(()=>publish({t:'give',id:gid}),1400);publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
 
-function openQuestLetter(){let d=document.getElementById('questLetter');
+function openQuestLetter(){if(role==='girl'&&!questStarted){questStarted=true;publish({t:'queststart'});log('💗 Quest started! Find the heart pieces!')}let d=document.getElementById('questLetter');
  if(!d){d=document.createElement('div');d.id='questLetter';
   d.style.cssText='position:fixed;inset:0;background:rgba(91,58,66,.82);display:flex;align-items:center;justify-content:center;z-index:10;padding:14px';
   d.innerHTML='<div style="background:#fff8f0;border-radius:20px;max-width:440px;width:100%;padding:22px;text-align:left">'
   +'<h2 style="text-align:center">💌 For luna</h2>'
-  +'<p>Hi luna,</p><p>hala duha ka rubiks cube akung na dala, ang last two is nasa balay nahabilin. Uhmm our only option here is to give a piece of ourselves to complete this quest</p>'
+  +'<p>Hi luna,</p><p>Ahak, I think I've lost something. Something special, can you help me find the pieces and help me put it as a whole, should be somewhere on the across map</p>'
   +'<p>But the last pieces are not hidden anywhere. to finish this quest you must give a part of you. Do /partofme to get a part of you. I will do the same, and give you a part of me.</p>'
   +'<p>— rets</p><button onclick="document.getElementById(\'questLetter\').style.display=\'none\'" style="display:block;margin:12px auto">Close</button></div>';
   document.body.appendChild(d)}d.style.display='flex'}
@@ -562,7 +562,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
       log('🌸 Back in the park.');fade=1;publish({t:'pos',q:[...got]});}}
   // hearts
   hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id)&&
-    role==='girl'&&Math.hypot(me.x-h.x,me.y-h.y)<46){collect(h,me.name);publish({t:'heart',id:h.id})}});
+    questStarted&&role==='girl'&&Math.hypot(me.x-h.x,me.y-h.y)<46){collect(h,me.name);publish({t:'heart',id:h.id})}});
   // interact proximity
   nearSpot=spots.find(s=>s.map===me.map&&Math.hypot(me.x-s.x,me.y-s.y)<58)||null;
   if(me.map==='park'){const c=catPos();
@@ -583,7 +583,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
  ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
  if(role==='girl'&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
-  hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id))
+  hearts.forEach(h=>{if(questStarted&&h.map===me.map&&!got.has(h.id))
     heartShape(h.x-11,h.y-11+Math.sin(Date.now()/300+h.id)*3,22)});
   const chars=[{p:me,boy:role==='boy'}];
   if(partner&&Date.now()-partnerSeen<9000&&partner.map===me.map)
@@ -625,9 +625,9 @@ const SAVEKEY='nov31_save_'+role;
 try{const s=JSON.parse(localStorage.getItem(SAVEKEY));
  if(s){me.map=s.map;me.x=s.x;me.y=s.y;(s.got||[]).forEach(id=>got.add(id));
   if(s.inv&&s.inv.length){inventory.length=0;s.inv.forEach(i=>inventory.push(i));heldIdx=0;invUI()}
-  if(s.partUsed)partUsed=true;questUI()}}catch(e){}
+  if(s.partUsed)partUsed=true;if(s.qs)questStarted=true;questUI()}}catch(e){}
 setInterval(()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(
- {map:me.map,x:me.x,y:me.y,got:[...got],inv:inventory,partUsed:partUsed}))}catch(e){}},1000);
+ {map:me.map,x:me.x,y:me.y,got:[...got],inv:inventory,partUsed:partUsed,qs:questStarted}))}catch(e){}},1000);
 const _resetAll=resetAll;
 resetAll=function(){localStorage.removeItem(SAVEKEY);_resetAll()};
 </script></body></html>
