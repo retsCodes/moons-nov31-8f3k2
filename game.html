@@ -223,6 +223,8 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
  inventory.forEach((it,i)=>{const b=document.createElement('button');if(it.id==='wholeheart'){b.innerHTML='<img src="'+HEART3+'" style="width:38px;height:38px;object-fit:contain">'}else b.textContent=ITEMS[it.id].icon+((it.count||1)>1?'×'+it.count:'');b.style.fontSize=(it.count||1)>1?'15px':'22px';
   b.title=ITEMS[it.id].name+(i===heldIdx?' (holding)':'');if(i===heldIdx)b.className='held';
   b.onclick=()=>{heldIdx=(heldIdx===i?-1:i);invUI();log(heldIdx>=0?'Holding '+ITEMS[it.id].name:'Put away '+ITEMS[it.id].name)};el.appendChild(b)});
+ if(inventory[heldIdx]&&inventory[heldIdx].id==='milktea'){const db=document.createElement('button');
+  db.textContent='🧋 Drink';db.style.width='auto';db.onclick=drinkItem;el.appendChild(db)}
  if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
  tb.onclick=throwItem;el.appendChild(tb)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
@@ -238,6 +240,10 @@ function throwItem(){const it=inventory[heldIdx];if(!it){log('Hold an item first
  if(it.id==='heartpiece'){const hid=[...got].find(id=>id<=8);if(hid){got.delete(hid);questUI()}}
  if(QUEST.includes(it.id)){const _d={id:it.id,map:me.map,x:me.x+(me.dir*46),y:me.y+24};groundDrops.push(_d);publish({t:'drop',d:_d});log('📍 Placed '+ITEMS[it.id].name+' on the ground')}
  else log('🗑 Threw away '+ITEMS[it.id].name);invUI()}
+function drinkItem(){const it=inventory[heldIdx];if(!it||it.id!=='milktea')return;
+  inventory.splice(heldIdx,1);heldIdx=-1;invUI();
+  me.action='*drinks milktea* 🧋';me.actionT=Date.now()+3500;log('🧋 You drank the milktea');
+  publish({t:'action',text:'*drinks milktea* 🧋'})}
 function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2')){log('💌 This letter is yours to keep');return}const gid=it.id;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives '+ITEMS[gid].name.toLowerCase()+' to '+(role==='boy'?'luna':'rets')+'*';me.actionT=Date.now()+3500;
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
