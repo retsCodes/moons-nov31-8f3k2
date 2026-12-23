@@ -70,8 +70,8 @@ const q=new URLSearchParams(location.search);
 const role=q.get('role')==='boy'?'boy':'girl';
 const room=(q.get('room')||'nov31-3766ef44').replace(/[^a-zA-Z0-9-]/g,'');
 const WORLD={w:1920,h:1440};
-const me={role:role,name:role==='boy'?'rets':'luna',map:'park',
-  x:role==='boy'?500:590,y:role==='boy'?340:430,dir:1,bubble:'',bubbleT:0,action:'',actionT:0,moving:false};
+const me={role:role,name:role==='boy'?'rets':'luna',map:role==='boy'?'cafe':'park',
+  x:role==='boy'?320:590,y:role==='boy'?360:430,dir:1,bubble:'',bubbleT:0,action:'',actionT:0,moving:false};
 let partner=null,partnerSeen=0,nearSpot=null,questDone=false;
 const keys={};
 addEventListener('keydown',e=>{if(document.activeElement.id==='msg')return;
@@ -131,7 +131,7 @@ function connectBroker(){try{
     {clientId:'pp-'+role+'-'+Math.random().toString(36).slice(2,9),clean:true,connectTimeout:8000,reconnectPeriod:0});
   const watchdog=setTimeout(()=>{if(!client.connected){if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}else{brokerIdx=0;connectBroker()}}},7000);
   client.on('connect',()=>{clearTimeout(watchdog);client.subscribe(topic);
-    setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');
+    setStatus(role==='boy'?'You are waiting in the café…':'Welcome to Pixel Park Café! Find rets!');
     publish({t:'hello',hearts:[...got]});});
   client.on('message',(tp,payload)=>{let m;try{m=JSON.parse(payload)}catch(e){return}
     if(!m||m.role===role)return;partnerSeen=Date.now();
@@ -155,7 +155,7 @@ function connectBroker(){try{
   else connectNtfy()}}
 let ntfyWs=null,ntfyOn=false;
 function connectNtfy(){try{ntfyWs=new WebSocket('wss://ntfy.sh/'+topic.replace(/\//g,'-')+'/ws');
-ntfyWs.onopen=()=>{ntfyOn=true;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})};
+ntfyWs.onopen=()=>{ntfyOn=true;setStatus(role==='boy'?'You are waiting in the café…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})};
 ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.message)return;let m;try{m=JSON.parse(d.message.replace(/^PP:/,''))}catch(e){return}handleMsg(m)};
 ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync may not.');
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
@@ -182,7 +182,7 @@ function initPeer(){try{
  peer.on('error',e=>{if(e.type==='unavailable-id'){const p2=new Peer({debug:0});p2.on('open',()=>wireConn(p2.connect(otherId,{reliable:true})))}else connectNtfy()});
 }catch(e){connectNtfy()}}
 function wireConn(c){peerConn=c;
- c.on('open',()=>{ntfyOn=false;setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})});
+ c.on('open',()=>{ntfyOn=false;setStatus(role==='boy'?'You are waiting in the café…':'Welcome to Pixel Park Café! Find rets!');publish({t:'hello',hearts:[...got]})});
  c.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}handleMsg(m)});
  c.on('close',()=>{peerConn=null})}
 
@@ -192,7 +192,7 @@ function initSupabase(){try{
  sbChan=sb.channel('pixel-park-'+room,{config:{broadcast:{self:false}}});
  sbChan.on('broadcast',{event:'msg'},e=>handleMsg(e.payload));
  sbChan.subscribe(st=>{if(st==='SUBSCRIBED'){sbConnected=true;
-  setStatus(role==='boy'?'You are waiting in the cherry grove…':'Welcome to Pixel Park Café! Find rets!');
+  setStatus(role==='boy'?'You are waiting in the café…':'Welcome to Pixel Park Café! Find rets!');
   publish({t:'hello'})}});
 }catch(e){}}
 initSupabase();
