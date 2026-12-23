@@ -159,7 +159,8 @@ ntfyWs.onopen=()=>{ntfyOn=true;setStatus(role==='boy'?'You are waiting in the ca
 ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.message)return;let m;try{m=JSON.parse(d.message.replace(/^PP:/,''))}catch(e){return}handleMsg(m)};
 ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync may not.');
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
-function handleMsg(m){if(!m||m.role===role)return;partnerSeen=Date.now();
+function handleMsg(m){if(!m||m.role===role)return;
+ if(m.sid){if(window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
 if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.hearts)m.hearts.forEach(id=>got.add(id)),questUI();
 if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',hearts:[...got]});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
@@ -196,7 +197,7 @@ function initSupabase(){try{
   publish({t:'hello'})}});
 }catch(e){}}
 initSupabase();
-function publish(o){const s=JSON.stringify(Object.assign({role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
+function publish(o){const s=JSON.stringify(Object.assign({sid:window._sid||(window._sid=Math.random().toString(36).slice(2)),role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
 if(sbChan&&sbConnected)sbChan.send({type:'broadcast',event:'msg',payload:JSON.parse(s)});
 else if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
