@@ -205,7 +205,7 @@ function initSupabase(){try{
   publish({t:'hello'})}});
 }catch(e){}}
 initSupabase();
-function publish(o){const s=JSON.stringify(Object.assign({sid:window._sid||(window._sid=Math.random().toString(36).slice(2)),role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir},o));
+function publish(o){const s=JSON.stringify(Object.assign({sid:window._sid||(window._sid=Math.random().toString(36).slice(2)),role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir,held:inventory[heldIdx]?inventory[heldIdx].id:null},o));
 if(sbChan&&sbConnected)sbChan.send({type:'broadcast',event:'msg',payload:JSON.parse(s)});
 else if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
@@ -226,7 +226,7 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
  if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
  tb.onclick=throwItem;el.appendChild(tb)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
-const QUEST=['letter','letter2','shard','heartpiece','rubiks','herpiece','mypiece'];
+const QUEST=['wholeheart','letter','letter2','shard','heartpiece','rubiks','herpiece','mypiece'];
 function addItem(id,gifted){if(inventory.length>=5){const ni=inventory.findIndex(i=>!QUEST.includes(i.id));
  if(QUEST.includes(id)&&ni>=0)inventory.splice(ni,1);else{log('🎒 Inventory full (5)');return}}
  const ex=['heartpiece','rubiks'].includes(id)?inventory.find(i=>i.id===id):null;
@@ -497,7 +497,11 @@ function drawChar(p,isBoy){
     ctx.fillStyle='rgba(91,58,66,.88)';
     ctx.beginPath();ctx.roundRect(x-aw/2,y-116,aw,23,11);ctx.fill();
     ctx.fillStyle='#ffe9f0';ctx.fillText(p.action,x,y-100);}
-  if(p===me&&inventory[heldIdx]){ctx.font='24px sans-serif';ctx.textAlign='center';ctx.fillText(ITEMS[inventory[heldIdx].id].icon,x+30,y-34)}
+  const heldId=p===me?(inventory[heldIdx]&&inventory[heldIdx].id):p.held;
+  if(heldId&&ITEMS[heldId]){ctx.font='24px sans-serif';ctx.textAlign='center';
+   if(heldId==='wholeheart'){ctx.save();ctx.shadowColor='#ff8fc7';ctx.shadowBlur=18+Math.sin(Date.now()/200)*8;
+    ctx.fillText('✨',x+30,y-52);ctx.restore()}
+   ctx.fillText(ITEMS[heldId].icon,x+30,y-34)}
   if(p.emoteT&&Date.now()<p.emoteT&&EMOTE_IMG[p.emote]&&EMOTE_IMG[p.emote].complete){const ei=EMOTE_IMG[p.emote];ctx.save();ctx.beginPath();ctx.arc(x,y-128,24,0,7);ctx.clip();ctx.drawImage(ei,x-24,y-152,48,48);ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-128,24,0,7);ctx.stroke()}
   if(p.bubble&&Date.now()<p.bubbleT){
     ctx.font='13px sans-serif';const t=p.bubble.length>34?p.bubble.slice(0,34)+'…':p.bubble;
@@ -597,7 +601,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   else drawCafe();
   groundDrops.forEach((d,di)=>{if(d.map===me.map){ctx.font='26px sans-serif';ctx.textAlign='center';
  ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
- if((role==='girl'||d.id==='letter'||d.id==='letter2')&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);publish({t:'pickup',d:d});addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
+ if((role==='girl'||d.id==='letter'||d.id==='letter2'||d.id==='wholeheart')&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);publish({t:'pickup',d:d});addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
   hearts.forEach(h=>{if(questStarted&&h.map===me.map&&!got.has(h.id))
     heartShape(h.x-11,h.y-11+Math.sin(Date.now()/300+h.id)*3,22)});
