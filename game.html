@@ -271,7 +271,7 @@ let sparkleUntil=0,partUsed=false,partnerSparkleUntil=0;
 function drawSparkle(){if(Date.now()>sparkleUntil)return;const sx=me.x-cam.x,sy=me.y-cam.y;
  ctx.font='20px sans-serif';ctx.textAlign='center';
  for(let i=0;i<14;i++){const a=Date.now()/300+i*2.4,r=34+Math.sin(Date.now()/200+i)*10;
-  ctx.fillText(i%2?'✨':'💗',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
+  ctx.fillText('✨',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
 function partOfMe(){if(partUsed){log('💗 You already gave a part of you.');return}
  partUsed=true;sparkleSnd();sparkleUntil=Date.now()+5000;
  if(role==='girl'){addItem('herpiece',true);got.add(9);questUI();log('💎✨ luna got luna\'s heart piece! ('+got.size+'/10)');
@@ -282,7 +282,7 @@ function partOfMe(){if(partUsed){log('💗 You already gave a part of you.');ret
 function drawPartnerSparkle(){if(Date.now()>partnerSparkleUntil||!partner||partner.map!==me.map)return;
  const sx=partner.x-cam.x,sy=partner.y-cam.y;ctx.font='20px sans-serif';ctx.textAlign='center';
  for(let i=0;i<14;i++){const a=Date.now()/300+i*2.4,r=34+Math.sin(Date.now()/200+i)*10;
-  ctx.fillText(i%2?'✨':'💗',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
+  ctx.fillText('✨',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
 function sendEmote(i){me.emote=i;me.emoteT=Date.now()+4000;log(me.name+' sent an emote');publish({t:'emote',idx:i})}
 
 const COMMANDS={
