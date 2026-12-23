@@ -274,6 +274,7 @@ const COMMANDS={
  'photo':{icon:'📸✨',text:'takes a photo with',target:true}};
 let bursts=[];
 function runCommand(name,arg,fromMe,who){
+ if(name==='reset'){if(fromMe&&role==='boy')resetAll();return true}
  if(name==='partofme'){if(fromMe)partOfMe();else{partnerSparkleUntil=Date.now()+5000;log('✨💗 '+who+' got '+(who==='luna'?'luna':'rets')+'\'s heart piece!')}return true}
  const c=COMMANDS[name];if(!c)return false;
  const targetName=arg||(role==='boy'?'girl':'boy');
@@ -620,8 +621,7 @@ localStorage.setItem(TABKEY,myTab);
 setInterval(()=>{if(localStorage.getItem(TABKEY)!==myTab){
  document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>💗 Open in another tab</h2><p>This copy paused so you only have one location. Use the newest tab, or reload here to take over.</p><button onclick="location.reload()">Take over here</button></div>';
 }},1500);
-</script><button onclick="resetAll()" style="position:fixed;left:10px;bottom:10px;z-index:999">↺ Reset</button>
-<script>function resetAll(){if(!confirm('Reset quest, inventory and spawn for both?'))return;
+</script><script>function resetAll(){if(!confirm('Reset quest, inventory and spawn for both?'))return;
  try{publish({t:'reset'})}catch(e){}
  setTimeout(()=>location.reload(),350)}
 setInterval(()=>{if(window._resetSeen)return},9999);
