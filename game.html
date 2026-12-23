@@ -220,7 +220,7 @@ const EMOTE_SRC=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADi
 const ITEMS={milktea:{icon:'🧋',name:'Milktea'},cake:{icon:'🍰',name:'Cake'},coffee:{icon:'☕',name:'Coffee'},flowers:{icon:'💐',name:'Flowers'},letter:{icon:'💌',name:'Letter'},letter2:{icon:'📩',name:'Second Letter'},shard:{icon:'💎',name:'Heart Piece'},heartpiece:{icon:'💗',name:'Heart Piece'},rubiks:{icon:'🧩',name:"Rubik's Cube"},herpiece:{icon:'🩵',name:"luna's Piece"},mypiece:{icon:'💙',name:"rets' Piece"},wholeheart:{icon:'💗',name:'Happy Monthsary'}};
 let inventory=[],heldIdx=-1;
 function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
- inventory.forEach((it,i)=>{const b=document.createElement('button');if(it.id==='wholeheart'){b.innerHTML='<img src="'+HEART3+'" style="width:38px;height:38px;object-fit:contain">'}else b.textContent=ITEMS[it.id].icon+((it.count||1)>1?'×'+it.count:'');b.style.fontSize=(it.count||1)>1?'15px':'22px';
+ inventory.forEach((it,i)=>{const b=document.createElement('button');if(it.id==='wholeheart'){b.innerHTML='<img src="'+HEARTGIF+'" style="width:38px;height:38px;object-fit:contain">'}else b.textContent=ITEMS[it.id].icon+((it.count||1)>1?'×'+it.count:'');b.style.fontSize=(it.count||1)>1?'15px':'22px';
   b.title=ITEMS[it.id].name+(i===heldIdx?' (holding)':'');if(i===heldIdx)b.className='held';
   b.onclick=()=>{heldIdx=(heldIdx===i?-1:i);invUI();log(heldIdx>=0?'Holding '+ITEMS[it.id].name:'Put away '+ITEMS[it.id].name)};el.appendChild(b)});
  if(inventory[heldIdx]&&inventory[heldIdx].id==='milktea'){const db=document.createElement('button');
