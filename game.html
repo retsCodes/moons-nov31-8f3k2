@@ -118,7 +118,7 @@ function drawConfetti(){const now=Date.now();confetti=confetti.filter(c=>now-c.t
   ctx.fillStyle=c.c;ctx.fillRect(-c.s/2,-c.s/2,c.s,c.s*.62);ctx.restore()}
  if(crafted){ctx.font='64px sans-serif';ctx.textAlign='center';
   ctx.fillText('💗',320,120+Math.sin(now/350)*8)}}
-function collect(h,by){if(got.has(h.id))return;got.add(h.id);questUI();
+function collect(h,by){if(got.has(h.id))return;got.add(h.id);if(by===me.name&&h.id<=8)addItem('heartpiece',true);questUI();
   log('💎 '+by+' found a heart piece! ('+got.size+'/10)');if(got.size===10)showCraft();}
 
 // ---------- live sync ----------
@@ -214,7 +214,7 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
  inventory.forEach((it,i)=>{const b=document.createElement('button');b.textContent=ITEMS[it.id].icon;
   b.title=ITEMS[it.id].name+(i===heldIdx?' (holding)':'');if(i===heldIdx)b.className='held';
   b.onclick=()=>{heldIdx=(heldIdx===i?-1:i);invUI();log(heldIdx>=0?'Holding '+ITEMS[it.id].name:'Put away '+ITEMS[it.id].name)};el.appendChild(b)});
- if(inventory.length){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
+ if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
  tb.onclick=throwItem;el.appendChild(tb)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
 const QUEST=['letter','shard','heartpiece','rubiks','herpiece','mypiece'];
@@ -612,4 +612,11 @@ function setTrack(i){trackI=(i+TRACKS.length)%TRACKS.length;bgm.src=TRACKS[track
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music '+(trackI+1);if(musicOn)bgm.play()}
 function toggleMusic(){if(musicOn){bgm.pause();musicOn=false}else{if(!bgm.src)bgm.src=TRACKS[trackI];bgm.play();musicOn=true}
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music '+(trackI+1)}
-function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script></body></html>
+function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>
+const TABKEY='nov31_tab_'+new URLSearchParams(location.search).get('role');
+const myTab=Math.random().toString(36).slice(2);
+localStorage.setItem(TABKEY,myTab);
+setInterval(()=>{if(localStorage.getItem(TABKEY)!==myTab){
+ document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>💗 Open in another tab</h2><p>This copy paused so you only have one location. Use the newest tab, or reload here to take over.</p><button onclick="location.reload()">Take over here</button></div>';
+}},1500);
+</script></body></html>
