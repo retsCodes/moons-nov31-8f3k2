@@ -71,7 +71,7 @@ const role=q.get('role')==='boy'?'boy':'girl';
 const room=(q.get('room')||'nov31-3766ef44').replace(/[^a-zA-Z0-9-]/g,'');
 const WORLD={w:1920,h:1440};
 const me={role:role,name:role==='boy'?'rets':'luna',map:'park',
-  x:role==='boy'?500:460,y:role==='boy'?340:650,dir:1,bubble:'',bubbleT:0,action:'',actionT:0,moving:false};
+  x:role==='boy'?500:590,y:role==='boy'?340:430,dir:1,bubble:'',bubbleT:0,action:'',actionT:0,moving:false};
 let partner=null,partnerSeen=0,nearSpot=null,questDone=false;
 const keys={};
 addEventListener('keydown',e=>{if(document.activeElement.id==='msg')return;
