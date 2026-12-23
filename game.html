@@ -148,7 +148,7 @@ function connectBroker(){try{
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
     if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-    if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+    if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -171,7 +171,7 @@ if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -624,12 +624,12 @@ function setTrack(i){trackI=(i+TRACKS.length)%TRACKS.length;bgm.src=TRACKS[track
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music '+(trackI+1);if(musicOn)bgm.play()}
 function toggleMusic(){if(musicOn){bgm.pause();musicOn=false}else{if(!bgm.src)bgm.src=TRACKS[trackI];bgm.play();musicOn=true}
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music '+(trackI+1)}
-function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>function resetAll(){if(!confirm('Reset quest, inventory and spawn for both?'))return;
+function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>function resetAll(){
  try{publish({t:'reset'})}catch(e){}
  setTimeout(()=>location.reload(),350)}
 setInterval(()=>{if(window._resetSeen)return},9999);
 </script><script>
-const SAVEKEY='nov31_save_'+role;
+const SAVEKEY='nov31_save_v2_'+role;
 try{const s=JSON.parse(localStorage.getItem(SAVEKEY));
  if(s){me.map=s.map;me.x=s.x;me.y=s.y;(s.got||[]).forEach(id=>got.add(id));
   if(s.inv&&s.inv.length){inventory.length=0;s.inv.forEach(i=>inventory.push(i));heldIdx=0;invUI()}
