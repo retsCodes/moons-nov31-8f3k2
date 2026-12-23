@@ -135,9 +135,9 @@ function connectBroker(){try{
     publish({t:'hello',hearts:[...got]});});
   client.on('message',(tp,payload)=>{let m;try{m=JSON.parse(payload)}catch(e){return}
     if(!m||m.role===role)return;partnerSeen=Date.now();
-    if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);
+    if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
       
-      if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos'});
+      if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});
         log('💗 '+m.name+' joined!')}}
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
@@ -161,8 +161,8 @@ ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
 function handleMsg(m){if(!m||m.role===role)return;
  if(m.sid){if(m.t!=='reset'&&window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
-if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);
-if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos'});log('💗 '+m.name+' joined!')}}
+if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
+if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='craft'){craftHeart(false)}
@@ -202,7 +202,7 @@ if(sbChan&&sbConnected)sbChan.send({type:'broadcast',event:'msg',payload:JSON.pa
 else if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
 else if(ntfyOn&&ntfyWs&&ntfyWs.readyState===1)ntfyWs.send('PP:'+s)}
-setInterval(()=>{publish({t:'pos'});if(Date.now()-partnerSeen>9000)publish({t:'hello'})},3000);
+setInterval(()=>{publish({t:'pos',q:[...got]});if(Date.now()-partnerSeen>9000)publish({t:'hello'})},3000);
 addEventListener('beforeunload',()=>publish({t:'bye'}));
 function setStatus(s){document.getElementById('status').textContent=s}
 function log(s){const el=document.getElementById('chatlog'),d=document.createElement('div');
@@ -551,15 +551,15 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     if(!blocked(me.x+vel.x,me.y))me.x+=vel.x;else vel.x=0;
     if(!blocked(me.x,me.y+vel.y))me.y+=vel.y;else vel.y=0;
     if(dx)me.dir=dx;
-    if(Date.now()-lastPub>120){lastPub=Date.now();publish({t:'pos'})}}
+    if(Date.now()-lastPub>120){lastPub=Date.now();publish({t:'pos',q:[...got]})}}
   // doors
   if(Date.now()>doorCool){
     if(me.map==='park'&&me.x>1500&&me.x<1630&&me.y<370){
       me.map='cafe';me.x=320;me.y=420;doorCool=Date.now()+900;
-      log('☕ You entered the café.');fade=1;publish({t:'pos'});}
+      log('☕ You entered the café.');fade=1;publish({t:'pos',q:[...got]});}
     else if(me.map==='cafe'&&me.x>282&&me.x<358&&me.y>435){
       me.map='park';me.x=1565;me.y=430;doorCool=Date.now()+900;
-      log('🌸 Back in the park.');fade=1;publish({t:'pos'});}}
+      log('🌸 Back in the park.');fade=1;publish({t:'pos',q:[...got]});}}
   // hearts
   hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id)&&
     role==='girl'&&Math.hypot(me.x-h.x,me.y-h.y)<46){collect(h,me.name);publish({t:'heart',id:h.id})}});
