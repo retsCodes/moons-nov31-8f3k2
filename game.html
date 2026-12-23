@@ -243,7 +243,7 @@ function openQuestLetter(){let d=document.getElementById('questLetter');
   document.body.appendChild(d)}d.style.display='flex'}
 
 let sparkleUntil=0,partUsed=false,partnerSparkleUntil=0;
-function drawSparkle(){if(Date.now()>sparkleUntil)return;const sx=me.x-camX,sy=me.y-camY;
+function drawSparkle(){if(Date.now()>sparkleUntil)return;const sx=me.x-cam.x,sy=me.y-cam.y;
  ctx.font='20px sans-serif';ctx.textAlign='center';
  for(let i=0;i<14;i++){const a=Date.now()/300+i*2.4,r=34+Math.sin(Date.now()/200+i)*10;
   ctx.fillText(i%2?'✨':'💗',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
@@ -255,7 +255,7 @@ function partOfMe(){if(partUsed){log('💗 You already gave a part of you.');ret
  publish({t:'cmd',cmd:'partofme'})}
 
 function drawPartnerSparkle(){if(Date.now()>partnerSparkleUntil||!partner||partner.map!==me.map)return;
- const sx=partner.x-camX,sy=partner.y-camY;ctx.font='20px sans-serif';ctx.textAlign='center';
+ const sx=partner.x-cam.x,sy=partner.y-cam.y;ctx.font='20px sans-serif';ctx.textAlign='center';
  for(let i=0;i<14;i++){const a=Date.now()/300+i*2.4,r=34+Math.sin(Date.now()/200+i)*10;
   ctx.fillText(i%2?'✨':'💗',sx+Math.cos(a)*r,sy-30+Math.sin(a)*r*.7)}}
 function sendEmote(i){me.emote=i;me.emoteT=Date.now()+4000;log(me.name+' sent an emote');publish({t:'emote',idx:i})}
@@ -576,7 +576,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     cam.x+=(tx-cam.x)*0.12;cam.y+=(ty-cam.y)*0.12;drawPark()}
   else drawCafe();
   groundDrops.forEach((d,di)=>{if(d.map===me.map){ctx.font='26px sans-serif';ctx.textAlign='center';
- ctx.fillText(ITEMS[d.id].icon,d.x-camX,d.y-camY);
+ ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
  if(Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
   hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id))
