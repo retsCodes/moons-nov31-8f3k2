@@ -704,4 +704,6 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261224-0706</div></body></html>
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261224-0706</div><script>/*musicDefault*/addEventListener('load',()=>{try{toggleMusic()}catch(e){}});
+ document.addEventListener('pointerdown',function once(){try{if(bgm.paused)toggleMusic()}catch(e){}
+  document.removeEventListener('pointerdown',once)});</script></body></html>
