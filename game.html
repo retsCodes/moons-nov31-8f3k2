@@ -136,8 +136,8 @@ function connectBroker(){try{
   client.on('message',(tp,payload)=>{let m;try{m=JSON.parse(payload)}catch(e){return}
     if(!m||m.role===role)return;partnerSeen=Date.now();
     if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);
-      if(m.hearts)m.hearts.forEach(id=>got.add(id)),questUI();
-      if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',hearts:[...got]});
+      
+      if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos'});
         log('💗 '+m.name+' joined!')}}
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
@@ -161,8 +161,8 @@ ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
 function handleMsg(m){if(!m||m.role===role)return;
  if(m.sid){if(m.t!=='reset'&&window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
-if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.hearts)m.hearts.forEach(id=>got.add(id)),questUI();
-if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',hearts:[...got]});log('💗 '+m.name+' joined!')}}
+if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);
+if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos'});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='craft'){craftHeart(false)}
@@ -190,7 +190,7 @@ function wireConn(c){peerConn=c;
 let sbChan=null,sbConnected=false;
 function initSupabase(){try{
  const sb=window.supabase.createClient('https://pdfkabjeuecnhizvigtf.supabase.co','sb_publishable_0ZnJ3q_7twXYq9m5zLN7Iw_dTmvffjQ');
- sbChan=sb.channel('pixel-park-'+room,{config:{broadcast:{self:false}}});
+ sbChan=sb.channel('pixel-park-v2-'+room,{config:{broadcast:{self:false}}});
  sbChan.on('broadcast',{event:'msg'},e=>handleMsg(e.payload));
  sbChan.subscribe(st=>{if(st==='SUBSCRIBED'){sbConnected=true;
   setStatus(role==='boy'?'You are waiting in the café…':'Welcome to Pixel Park Café! Find rets!');
@@ -202,7 +202,7 @@ if(sbChan&&sbConnected)sbChan.send({type:'broadcast',event:'msg',payload:JSON.pa
 else if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
 else if(ntfyOn&&ntfyWs&&ntfyWs.readyState===1)ntfyWs.send('PP:'+s)}
-setInterval(()=>{publish({t:'pos',hearts:[...got]});if(Date.now()-partnerSeen>9000)publish({t:'hello'})},3000);
+setInterval(()=>{publish({t:'pos'});if(Date.now()-partnerSeen>9000)publish({t:'hello'})},3000);
 addEventListener('beforeunload',()=>publish({t:'bye'}));
 function setStatus(s){document.getElementById('status').textContent=s}
 function log(s){const el=document.getElementById('chatlog'),d=document.createElement('div');
