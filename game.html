@@ -91,7 +91,7 @@ const hearts=[
  {id:1,map:'park',x:560,y:300},{id:2,map:'park',x:300,y:660},
  {id:3,map:'park',x:560,y:780},{id:4,map:'park',x:970,y:250},
  {id:5,map:'park',x:600,y:1150},{id:6,map:'park',x:1320,y:920},
- {id:7,map:'cafe',x:510,y:275},{id:8,map:'park',x:1605,y:1210},
+ {id:7,map:'cafe',x:510,y:275},{id:8,map:'park',x:1100,y:620},
 ];
 const got=new Set();let questStarted=false;
 function questUI(){document.getElementById('quest').textContent=
@@ -148,7 +148,9 @@ function connectBroker(){try{
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
     if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-    if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+    if(m.t==='drop'&&m.d)groundDrops.push(m.d);
+ if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
+ if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -171,7 +173,9 @@ if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+if(m.t==='drop'&&m.d)groundDrops.push(m.d);
+ if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
+ if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -228,7 +232,7 @@ let groundDrops=[{id:'rubiks',map:'park',x:760,y:520},{id:'rubiks',map:'cafe',x:
 function throwItem(){const it=inventory[heldIdx];if(!it){log('Hold an item first');return}
  if((it.count||1)>1)it.count--;else{inventory.splice(heldIdx,1);heldIdx=-1}
  if(it.id==='heartpiece'){const hid=[...got].find(id=>id<=8);if(hid){got.delete(hid);questUI()}}
- if(QUEST.includes(it.id)){groundDrops.push({id:it.id,map:me.map,x:me.x+(me.dir*46),y:me.y+24});log('📍 Placed '+ITEMS[it.id].name+' on the ground')}
+ if(QUEST.includes(it.id)){const _d={id:it.id,map:me.map,x:me.x+(me.dir*46),y:me.y+24};groundDrops.push(_d);publish({t:'drop',d:_d});log('📍 Placed '+ITEMS[it.id].name+' on the ground')}
  else log('🗑 Threw away '+ITEMS[it.id].name);invUI()}
 function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2')){log('💌 This letter is yours to keep');return}const gid=it.id;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives '+ITEMS[gid].name.toLowerCase()+' to '+(role==='boy'?'luna':'rets')+'*';me.actionT=Date.now()+3500;
@@ -577,7 +581,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     if(Math.hypot(me.x-c.x,me.y-c.y)<80)
       nearSpot={label:'Pet the cat',action:'*pets the cat*',cat:true}}
   const heldIt=inventory[heldIdx];
-  if(heldIt&&['flowers','letter','shard'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
+  if(heldIt&&['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
   const ib=document.getElementById('interact');
   if(nearSpot){ib.style.display='block';ib.textContent='✨ '+nearSpot.label+' (E)'}
   else ib.style.display='none';
@@ -589,7 +593,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   else drawCafe();
   groundDrops.forEach((d,di)=>{if(d.map===me.map){ctx.font='26px sans-serif';ctx.textAlign='center';
  ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
- if(role==='girl'&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
+ if((role==='girl'||d.id==='letter'||d.id==='letter2')&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);publish({t:'pickup',d:d});addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
   hearts.forEach(h=>{if(questStarted&&h.map===me.map&&!got.has(h.id))
     heartShape(h.x-11,h.y-11+Math.sin(Date.now()/300+h.id)*3,22)});
