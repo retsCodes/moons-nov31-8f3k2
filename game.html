@@ -148,7 +148,7 @@ function connectBroker(){try{
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
     if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-    if(m.t==='reset'){location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+    if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -171,7 +171,7 @@ if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-if(m.t==='reset'){location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+if(m.t==='reset'){try{localStorage.removeItem('nov31_save_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -620,4 +620,14 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  try{publish({t:'reset'})}catch(e){}
  setTimeout(()=>location.reload(),350)}
 setInterval(()=>{if(window._resetSeen)return},9999);
+</script><script>
+const SAVEKEY='nov31_save_'+role;
+try{const s=JSON.parse(localStorage.getItem(SAVEKEY));
+ if(s){me.map=s.map;me.x=s.x;me.y=s.y;(s.got||[]).forEach(id=>got.add(id));
+  if(s.inv&&s.inv.length){inventory.length=0;s.inv.forEach(i=>inventory.push(i));heldIdx=0;invUI()}
+  if(s.partUsed)partUsed=true;questUI()}}catch(e){}
+setInterval(()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(
+ {map:me.map,x:me.x,y:me.y,got:[...got],inv:inventory,partUsed:partUsed}))}catch(e){}},1000);
+const _resetAll=resetAll;
+resetAll=function(){localStorage.removeItem(SAVEKEY);_resetAll()};
 </script></body></html>
