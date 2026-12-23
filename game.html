@@ -588,9 +588,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
 }
 frame();questUI();
 if(role==='boy'){inventory.push({id:'letter'});heldIdx=0}
-setInterval(()=>{const el=if(!el)return;
- const age=partnerSeen?Math.round((Date.now()-partnerSeen)/1000):'-';
- el.textContent='sync: '+(sbConnected?'connected':'connecting')+' · partner last seen: '+age+'s ago · room '+room},1000);
+
 invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 heart pieces together!'
   :'You are luna. Find rets, then hunt the 10 heart pieces!');
 </script></body></html>
