@@ -118,7 +118,7 @@ function drawConfetti(){const now=Date.now();confetti=confetti.filter(c=>now-c.t
   ctx.fillStyle=c.c;ctx.fillRect(-c.s/2,-c.s/2,c.s,c.s*.62);ctx.restore()}
  if(crafted){ctx.font='64px sans-serif';ctx.textAlign='center';
   ctx.fillText('💗',320,120+Math.sin(now/350)*8)}}
-function collect(h,by){if(got.has(h.id))return;got.add(h.id);if(by===me.name&&h.id<=8)addItem('heartpiece',true);questUI();
+function collect(h,by){if(got.has(h.id))return;if(by==='rets'&&h.id<=8)return;got.add(h.id);if(by===me.name&&h.id<=8)addItem('heartpiece',true);questUI();
   log('💎 '+by+' found a heart piece! ('+got.size+'/10)');if(got.size===10)showCraft();}
 
 // ---------- live sync ----------
@@ -160,7 +160,7 @@ ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.mess
 ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync may not.');
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
 function handleMsg(m){if(!m||m.role===role)return;
- if(m.sid){if(window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
+ if(m.sid){if(m.t!=='reset'&&window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
 if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.hearts)m.hearts.forEach(id=>got.add(id)),questUI();
 if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',hearts:[...got]});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
@@ -579,7 +579,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   else drawCafe();
   groundDrops.forEach((d,di)=>{if(d.map===me.map){ctx.font='26px sans-serif';ctx.textAlign='center';
  ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
- if(Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);log('🎒 Picked up '+ITEMS[d.id].name)}}});
+ if(role==='girl'&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
   hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id))
     heartShape(h.x-11,h.y-11+Math.sin(Date.now()/300+h.id)*3,22)});
