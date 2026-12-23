@@ -148,7 +148,7 @@ function connectBroker(){try{
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
     if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-    if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+    if(m.t==='reset'){location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -171,7 +171,7 @@ if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
-if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+if(m.t==='reset'){location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -620,4 +620,9 @@ localStorage.setItem(TABKEY,myTab);
 setInterval(()=>{if(localStorage.getItem(TABKEY)!==myTab){
  document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>💗 Open in another tab</h2><p>This copy paused so you only have one location. Use the newest tab, or reload here to take over.</p><button onclick="location.reload()">Take over here</button></div>';
 }},1500);
+</script><button onclick="resetAll()" style="position:fixed;left:10px;bottom:10px;z-index:999">↺ Reset</button>
+<script>function resetAll(){if(!confirm('Reset quest, inventory and spawn for both?'))return;
+ try{publish({t:'reset'})}catch(e){}
+ setTimeout(()=>location.reload(),350)}
+setInterval(()=>{if(window._resetSeen)return},9999);
 </script></body></html>
