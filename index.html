@@ -121,7 +121,7 @@ function checkQ2(){const ok=$('qm').value=='11'&&$('qd').value=='31'&&$('qy').va
 function checkQ3(){if(norm($('a3').value)=='rich dvee vincent barata cuizon')nextQ(4);else wrongQ('e4')}
 function checkQ4(){if(norm($('a4').value)=='tsuki')nextQ(5);else wrongQ('e5')}
 function checkQ5(){const parts=$('a5').value.split(',').map(x=>norm(x));
- if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}go('s3')};else wrongQ('e6')}
+ if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}go('s3')}else wrongQ('e6')}
 const start=new Date('2026-12-01T19:45:00+08:00');
 setInterval(()=>{let d=Math.max(0,Date.now()-start);$('cd').textContent=Math.floor(d/864e5);$('ch').textContent=Math.floor(d/36e5)%24;$('cm').textContent=Math.floor(d/6e4)%60;$('cs').textContent=Math.floor(d/1e3)%60},500);
 function openLetter(){$('letter').style.display='block';$('env').textContent='💖'}
