@@ -161,8 +161,7 @@ ntfyWs.onopen=()=>{ntfyOn=true;setStatus(role==='boy'?'You are waiting in the ca
 ntfyWs.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.message)return;let m;try{m=JSON.parse(d.message.replace(/^PP:/,''))}catch(e){return}handleMsg(m)};
 ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync may not.');
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
-function handleMsg(m){if(!m||m.role===role)return;
- if(m.sid){if(m.t!=='reset'&&window._partnerSid&&window._partnerSid!==m.sid&&Date.now()-partnerSeen<9000)return;window._partnerSid=m.sid}partnerSeen=Date.now();
+function handleMsg(m){if(!m||m.role===role)return;partnerSeen=Date.now();
 if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
 if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});log('💗 '+m.name+' joined!')}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
