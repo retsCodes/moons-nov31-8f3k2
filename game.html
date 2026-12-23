@@ -677,8 +677,8 @@ function playEnding(){
  const txt=ov.querySelector('#endTxt'),heart=ov.querySelector('#endHeart'),
   luna=ov.querySelector('#endLuna'),scene=ov.querySelector('#endScene'),dlg=ov.querySelector('#endDlg');
  let AC=null;function blip(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
-  const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=520+Math.random()*160;
-  g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
+  const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=180+Math.random()*40;
+  g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.07)}catch(e){}}
  function type(s,voice){txt.textContent='';let i=0;const t=setInterval(()=>{txt.textContent=s.slice(0,++i);
   if(voice&&s[i-1]&&s[i-1]!==' ')blip();if(i>=s.length)clearInterval(t)},45)}
  type('* luna walks towards you...',true);
