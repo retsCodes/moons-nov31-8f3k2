@@ -92,7 +92,7 @@ const hearts=[
  {id:3,map:'park',x:560,y:780},{id:4,map:'park',x:970,y:250},
  {id:5,map:'park',x:600,y:1150},{id:6,map:'park',x:1320,y:920},
  {id:7,map:'park',x:1550,y:860},{id:8,map:'park',x:1605,y:1210},
- {id:9,map:'cafe',x:510,y:275},{id:10,map:'cafe',x:150,y:250}];
+];
 const got=new Set();
 function questUI(){document.getElementById('quest').textContent=
   '💗 Quest: collect 10 heart pieces together — '+got.size+'/10';
@@ -212,7 +212,7 @@ const EMOTE_SRC=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADi
 const ITEMS={milktea:{icon:'🧋',name:'Milktea'},cake:{icon:'🍰',name:'Cake'},coffee:{icon:'☕',name:'Coffee'},flowers:{icon:'💐',name:'Flowers'},letter:{icon:'💌',name:'Letter'},shard:{icon:'💎',name:'Heart Piece'},heartpiece:{icon:'💗',name:'Heart Piece'},rubiks:{icon:'🧩',name:"Rubik's Cube"},herpiece:{icon:'🩵',name:"luna's Piece"},mypiece:{icon:'💙',name:"rets' Piece"}};
 let inventory=[],heldIdx=-1;
 function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
- inventory.forEach((it,i)=>{const b=document.createElement('button');b.textContent=ITEMS[it.id].icon;
+ inventory.forEach((it,i)=>{const b=document.createElement('button');b.textContent=ITEMS[it.id].icon+((it.count||1)>1?'×'+it.count:'');b.style.fontSize=(it.count||1)>1?'15px':'22px';
   b.title=ITEMS[it.id].name+(i===heldIdx?' (holding)':'');if(i===heldIdx)b.className='held';
   b.onclick=()=>{heldIdx=(heldIdx===i?-1:i);invUI();log(heldIdx>=0?'Holding '+ITEMS[it.id].name:'Put away '+ITEMS[it.id].name)};el.appendChild(b)});
  if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
@@ -221,11 +221,13 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
 const QUEST=['letter','shard','heartpiece','rubiks','herpiece','mypiece'];
 function addItem(id,gifted){if(inventory.length>=5){const ni=inventory.findIndex(i=>!QUEST.includes(i.id));
  if(QUEST.includes(id)&&ni>=0)inventory.splice(ni,1);else{log('🎒 Inventory full (5)');return}}
- inventory.push({id:id,gifted:!!gifted});heldIdx=inventory.length-1;invUI();
+ const ex=['heartpiece','rubiks'].includes(id)?inventory.find(i=>i.id===id):null;
+ if(ex){ex.count=(ex.count||1)+1;heldIdx=inventory.indexOf(ex)}else{inventory.push({id:id,gifted:!!gifted,count:1});heldIdx=inventory.length-1}invUI();
  log('🎒 Got '+ITEMS[id].name+' '+ITEMS[id].icon+' (holding it)')}
 let groundDrops=[{id:'rubiks',map:'park',x:760,y:520},{id:'rubiks',map:'cafe',x:180,y:300}];
 function throwItem(){const it=inventory[heldIdx];if(!it){log('Hold an item first');return}
- inventory.splice(heldIdx,1);heldIdx=-1;
+ if((it.count||1)>1)it.count--;else{inventory.splice(heldIdx,1);heldIdx=-1}
+ if(it.id==='heartpiece'){const hid=[...got].find(id=>id<=8);if(hid){got.delete(hid);questUI()}}
  if(QUEST.includes(it.id)){groundDrops.push({id:it.id,map:me.map,x:me.x+(me.dir*46),y:me.y+24});log('📍 Placed '+ITEMS[it.id].name+' on the ground')}
  else log('🗑 Threw away '+ITEMS[it.id].name);invUI()}
 function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','shard','herpiece','mypiece','rubiks','heartpiece'].includes(it.id))return;if(role==='girl'&&it.id==='letter'){log('💌 This letter is yours to keep');return}const gid=it.id;
@@ -468,7 +470,7 @@ function drawChar(p,isBoy){
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+38,20,7,0,0,7);ctx.fill();
   const img=isBoy?IMG.boy:IMG.girl,H=104,W=img.naturalWidth?H*img.naturalWidth/img.naturalHeight:60;
   if(img.complete&&img.naturalWidth){
-    ctx.save();ctx.translate(x,y+38+bob);if(p.dir<0)ctx.scale(-1,1);
+    ctx.save();ctx.translate(x,y+38+bob);if(p.dir>0)ctx.scale(-1,1);
     ctx.imageSmoothingEnabled=true;ctx.drawImage(img,-W/2,-H,W,H);ctx.restore();}
   ctx.font='bold 12px monospace';ctx.textAlign='center';
   const w=ctx.measureText(p.name).width+12;
@@ -579,7 +581,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
   else drawCafe();
   groundDrops.forEach((d,di)=>{if(d.map===me.map){ctx.font='26px sans-serif';ctx.textAlign='center';
  ctx.fillText(ITEMS[d.id].icon,d.x-cam.x,d.y-cam.y);
- if(role==='girl'&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);log('🎒 Picked up '+ITEMS[d.id].name)}}});
+ if(role==='girl'&&Math.hypot(me.x-d.x,me.y-d.y)<42){groundDrops.splice(di,1);addItem(d.id,true);if(d.id==='heartpiece'){const nid=[1,2,3,4,5,6,7,8].find(id=>!got.has(id));if(nid)got.add(nid);questUI()}log('🎒 Picked up '+ITEMS[d.id].name)}}});
   // hearts on this map
   hearts.forEach(h=>{if(h.map===me.map&&!got.has(h.id))
     heartShape(h.x-11,h.y-11+Math.sin(Date.now()/300+h.id)*3,22)});
