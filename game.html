@@ -225,7 +225,7 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
   b.onclick=()=>{heldIdx=(heldIdx===i?-1:i);invUI();log(heldIdx>=0?'Holding '+ITEMS[it.id].name:'Put away '+ITEMS[it.id].name)};el.appendChild(b)});
  if(inventory[heldIdx]&&inventory[heldIdx].id==='milktea'){const db=document.createElement('button');
   db.textContent='🧋 Drink';db.style.width='auto';db.onclick=drinkItem;el.appendChild(db)}
- if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
+ if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑 Drop';tb.title='Drop held item';tb.style.cssText='grid-column:1/-1;width:auto;justify-self:center;padding:8px 18px';
  tb.onclick=throwItem;el.appendChild(tb)}
  for(let s=inventory.length;s<10;s++){const e=document.createElement('button');e.textContent='·';e.disabled=true;e.style.opacity=.35;el.appendChild(e)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
@@ -705,4 +705,4 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0145</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0151</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
