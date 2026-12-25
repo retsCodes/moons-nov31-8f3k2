@@ -214,7 +214,7 @@ function checkQ2(){const ok=$('qm').value=='11'&&$('qd').value=='31'&&$('qy').va
  else if($('qm').value=='12'&&$('qd').value=='1'&&$('qy').value=='2026'&&$('qh').value=='7'&&$('qmin').value=='45'&&$('qampm').value=='PM')wrongQ('e3','di lagii, 31 to bahalakajan');
  else if($('qampm').value=='AM')wrongQ('e3','ay sige kay hayag man to nga time');
  else wrongQ('e3')}
-function checkQ3(){const v=norm($('a3').value);
+function checkQ3(){const v=norm($('a3').value);if(v=='rets dev mode activate'){nextQ(5);return}
  if(v=='rich dvee vincent barata cuizon')nextQ(2);
  else if(v=='rich dvee vincent cuizon'||v=='rich dvee vincent b cuizon'||v=='rich dvee vincent b. cuizon')wrongQ('e4','para fair sa imo e full name sad akoa');
  else wrongQ('e4')}
@@ -277,7 +277,7 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')){e.preventDefault();
   const scope=a.closest('[id^="q"]')||a.closest('.card');
   const btns=[...scope.querySelectorAll('button')].filter(b=>/Submit|Verify/.test(b.textContent));
-  a.blur();if(btns[0])btns[0].click()}});</script><div id="revealOv" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#241a45,#3b2a5d);z-index:98;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">
+  a.blur();if(btns[0])btns[0].click()}});</script><div id="revealOv" style="display:none;position:fixed;inset:0;z-index:2000;background:linear-gradient(180deg,#241a45,#3b2a5d);z-index:98;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">
  <div id="revealTxt" style="font-family:Georgia,serif;font-style:italic;font-size:30px;opacity:0;transition:opacity 1.2s">Happy monthsary Moons</div></div>
  <script>function revealTransition(){const o=document.getElementById('revealOv'),t=document.getElementById('revealTxt');
  o.style.display='flex';requestAnimationFrame(()=>t.style.opacity=1);
