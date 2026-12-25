@@ -48,7 +48,7 @@ input,select,textarea{background:#ffffff!important;color:#5b3a42!important;-webk
 <button onclick="checkName()">Verify me 💗</button><div class="credit">created by Your boyfriend ft. Muse AI</div></section>
 
 <section class="card" id="s2"><p class="sub" id="qprog">Question 1 of 5</p><div class="bar"><i id="qbar" style="width:20%"></i></div>
-<div id="q1"><h2>Where was our first duo hangout?</h2>
+<div id="q1" style="display:none"><h2>Where was our first duo hangout?</h2>
 <button class="choice" onclick="checkQ1('7/11')">7/11</button>
 <button class="choice" onclick="checkQ1('canteen')">Canteen</button>
 <button class="choice" onclick="checkQ1('cathedral')">Cathedral</button>
@@ -65,7 +65,7 @@ input,select,textarea{background:#ffffff!important;color:#5b3a42!important;-webk
 <select id="qampm"><option value="">AM/PM</option><option>AM</option><option>PM</option></select>
 <br><button class="hintbtn" onclick="hint('h2')">Hint</button><div class="hint" id="h2">bahala sila tanan basta 31 to</div>
 <div class="err" id="e3"></div><button onclick="checkQ2()">Submit</button></div>
-<div id="q3" style="display:none"><h2>What is your boyfriend's full name?</h2>
+<div id="q3"><h2>What is your boyfriend's full name?</h2>
 <input id="a3" placeholder="Full name" autocomplete="off">
 <button class="hintbtn" onclick="hint('h3')">Hint</button><div class="hint" id="h3">chatti nalang ko hehe</div>
 <div class="err" id="e4"></div><button onclick="checkQ3()">Submit</button></div>
@@ -172,26 +172,26 @@ function checkName(){const v=norm($('name').value);
  if(v=='crystel luna'){$('e1').textContent='you forgot your cutie middle name fo uwu';shake('s1');return}
  $('e1').textContent='Access denied. Nice try, impostor.';shake('s1')}
 function hint(id){const e=$(id);e.style.display=e.style.display=='block'?'none':'block'}
-function nextQ(n){for(let i=1;i<=5;i++)$('q'+i).style.display=i==n?'block':'none';
+const QORDER=[3,1,2,5,4];function nextQ(n){for(let i=1;i<=5;i++)$('q'+i).style.display=QORDER[n-1]==i?'block':'none';document.querySelectorAll('.err').forEach(e=>e.textContent='');
  $('qprog').textContent='Question '+n+' of 5';$('qbar').style.width=(n*20)+'%'}
 function wrongQ(eid,msg){$(eid).textContent=msg||'Hmm, the real girlfriend would know this 👀';shake('s2')}
-function checkQ1(v){if(v=='7/11')nextQ(2);
+function checkQ1(v){if(v=='7/11')nextQ(3);
  else if(v=='canteen')wrongQ('e2','nope that was our first hangout with circle');
  else if(v=='cathedral')wrongQ('e2','first date but not first hangout');
  else if(v=='mars')wrongQ('e2','future plan pana siya');
  else wrongQ('e2')}
 function checkQ2(){const ok=$('qm').value=='11'&&$('qd').value=='31'&&$('qy').value=='2026'&&$('qh').value=='7'&&$('qmin').value=='45'&&$('qampm').value=='PM';
- if(ok)nextQ(3);
+ if(ok)nextQ(4);
  else if($('qm').value=='12'&&$('qd').value=='1'&&$('qy').value=='2026'&&$('qh').value=='7'&&$('qmin').value=='45'&&$('qampm').value=='PM')wrongQ('e3','di lagii, 31 to bahalakajan');
  else if($('qampm').value=='AM')wrongQ('e3','ay sige kay hayag man to nga time');
  else wrongQ('e3')}
 function checkQ3(){const v=norm($('a3').value);
- if(v=='rich dvee vincent barata cuizon')nextQ(4);
+ if(v=='rich dvee vincent barata cuizon')nextQ(2);
  else if(v=='rich dvee vincent cuizon'||v=='rich dvee vincent b cuizon'||v=='rich dvee vincent b. cuizon')wrongQ('e4','para fair sa imo e full name sad akoa');
  else wrongQ('e4')}
-function checkQ4(){if(norm($('a4').value)=='tsuki')nextQ(5);else wrongQ('e5','ayyy end streak oi')}
+function checkQ4(){if(norm($('a4').value)=='tsuki'){try{localStorage.setItem('nov31_verified','1')}catch(e){}showLoading(()=>revealTransition())}else wrongQ('e5','ayyy end streak oi')}
 function checkQ5(){const parts=$('a5').value.split(/[\s,]+/).map(x=>norm(x)).filter(Boolean);
- if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}showLoading(()=>revealTransition())}else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
+ if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh']))nextQ(5);else if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeah']))wrongQ('e6','ang exacttt jud (with double h sa end)');else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
 const start=new Date('2026-12-01T19:45:00+08:00');
 setInterval(()=>{let d=Math.max(0,Date.now()-start);$('cd').textContent=Math.floor(d/864e5);$('ch').textContent=Math.floor(d/36e5)%24;$('cm').textContent=Math.floor(d/6e4)%60;$('cs').textContent=Math.floor(d/1e3)%60},500);
 function openLetter(){const e=$('env');e.style.animation='envOpen .7s ease';setTimeout(()=>{$('letter').style.display='block';e.textContent='💖'},450);const b=$('letterNext');b.disabled=false;b.style.opacity=1}
@@ -245,11 +245,12 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  <script>function showLoading(cb){const o=document.getElementById('loadingOverlay');
  o.style.display='flex';setTimeout(()=>{o.style.display='none';cb&&cb()},1800)}</script><script>let prevPage='s0';function menuPage(){if(currentPage==='s0'){if(prevPage!=='s0')goRaw(prevPage)}else{prevPage=currentPage;goRaw('s0')}}</script><script>/*enterSubmit*/document.addEventListener('keydown',e=>{
  if(e.key!=='Enter')return;const a=document.activeElement;
- if(a&&a.tagName==='INPUT'){e.preventDefault();
-  const card=a.closest('.card');const btn=card&&card.querySelector('button:not(.ghost)');
-  if(btn)btn.click()}});</script><div id="revealOv" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#241a45,#3b2a5d);z-index:98;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">
+ if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')){e.preventDefault();
+  const scope=a.closest('[id^="q"]')||a.closest('.card');
+  const btns=[...scope.querySelectorAll('button')].filter(b=>/Submit|Verify/.test(b.textContent));
+  if(btns[0])btns[0].click()}});</script><div id="revealOv" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#241a45,#3b2a5d);z-index:98;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">
  <div id="revealTxt" style="font-family:Georgia,serif;font-style:italic;font-size:30px;opacity:0;transition:opacity 1.2s">Happy monthsary Moons</div></div>
- <script>function showLoading(()=>revealTransition()){const o=document.getElementById('revealOv'),t=document.getElementById('revealTxt');
+ <script>function revealTransition(){const o=document.getElementById('revealOv'),t=document.getElementById('revealTxt');
  o.style.display='flex';requestAnimationFrame(()=>t.style.opacity=1);
  setTimeout(()=>{t.style.opacity=0},1600);
  setTimeout(()=>{t.textContent='Happy monthsary Moons';t.style.opacity=1;
