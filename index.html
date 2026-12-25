@@ -233,4 +233,8 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  <div style="font-weight:700;color:#5b449e">loading...</div></div>
  <style>@keyframes spinLoad{to{transform:rotate(360deg)}}</style>
  <script>function showLoading(cb){const o=document.getElementById('loadingOverlay');
- o.style.display='flex';setTimeout(()=>{o.style.display='none';cb&&cb()},1800)}</script><script>let prevPage='s0';function menuPage(){if(currentPage==='s0'){if(prevPage!=='s0')goRaw(prevPage)}else{prevPage=currentPage;goRaw('s0')}}</script><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
+ o.style.display='flex';setTimeout(()=>{o.style.display='none';cb&&cb()},1800)}</script><script>let prevPage='s0';function menuPage(){if(currentPage==='s0'){if(prevPage!=='s0')goRaw(prevPage)}else{prevPage=currentPage;goRaw('s0')}}</script><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script><script>/*enterSubmit*/document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const a=document.activeElement;
+ if(a&&a.tagName==='INPUT'){e.preventDefault();
+  const card=a.closest('.card');const btn=card&&card.querySelector('button:not(.ghost)');
+  if(btn)btn.click()}});</script></body></html>
