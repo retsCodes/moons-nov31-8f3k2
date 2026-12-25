@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>To Her 💗</title><meta name="description" content="a little something for you 💗"><meta property="og:type" content="website"><meta property="og:title" content="To Her 💗"><meta property="og:description" content="a little something for you 💗"><meta property="og:url" content="https://retscodes.github.io/pixel-park-nov31-8f3k2/"><meta property="og:image" content="https://retscodes.github.io/pixel-park-nov31-8f3k2/preview.svg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="favicon.svg">
+<title>To Her 💗</title><meta name="description" content="a little something for you 💗"><meta property="og:type" content="website"><meta property="og:title" content="To Her 💗"><meta property="og:description" content="a little something for you 💗"><meta property="og:url" content="https://retscodes.github.io/moons-nov31-8f3k2/"><meta property="og:image" content="https://retscodes.github.io/moons-nov31-8f3k2/preview.svg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="favicon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -646,6 +646,7 @@ function setTrack(i){trackI=(i+TRACKS.length)%TRACKS.length;bgm.src=TRACKS[track
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music';if(musicOn)bgm.play()}
 function musicLabel(){document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music'}function startMusic(){if(window.__musicUserPaused||musicOn)return;if(!bgm.src)bgm.src=TRACKS[trackI];const p=bgm.play();musicOn=true;musicLabel();if(p&&p.catch)p.catch(()=>{musicOn=false;musicLabel()})}function toggleMusic(){if(musicOn){bgm.pause();musicOn=false;window.__musicUserPaused=true}else{window.__musicUserPaused=false;startMusic()}musicLabel()}
 function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>function resetAll(){
+ try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen');window.__musicUserPaused=false}catch(e){}
  try{publish({t:'reset'})}catch(e){}
  setTimeout(()=>location.reload(),350)}
 setInterval(()=>{if(window._resetSeen)return},9999);
@@ -705,4 +706,4 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0151</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0203</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
