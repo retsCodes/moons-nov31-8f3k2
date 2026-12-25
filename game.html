@@ -26,7 +26,7 @@ html,body{height:100%}
 h1{font-size:19px;margin:2px 0}
 #status,#quest{font-size:13px;margin:1px 0}
 canvas{width:min(100%,calc((100dvh - 555px)*1.4545));min-width:260px}
-#inventory{display:flex;gap:6px;justify-content:center;margin:4px 0;min-height:44px}
+#inventory{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center;margin:4px 0}
 #inventory button{width:44px;height:44px;padding:0;font-size:22px;background:#fff;color:#5b3a42;border:2px solid #f2c6d3;border-radius:12px}
 #inventory button.held{border-color:#d16b8c;background:#ffe9f0;box-shadow:0 0 0 2px #f2c6d3}
 #emotes{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
@@ -105,7 +105,7 @@ function showCraft(){if(crafted)return;let b=document.getElementById('craftBtn')
   b.onclick=()=>{craftHeart(true)};document.getElementById('quest').after(b)}b.style.display='block'}
 function craftHeart(fromMe){if(crafted)return;crafted=true;questDone=true;
  inventory=inventory.filter(i=>!['heartpiece','herpiece','mypiece','shard'].includes(i.id));
- inventory.push({id:'wholeheart',count:1});heldIdx=inventory.length-1;invUI();
+ if(role==='girl'){inventory.push({id:'wholeheart',count:1});heldIdx=inventory.length-1}invUI();
  const b=document.getElementById('craftBtn');if(b)b.style.display='none';
  setStatus('🎉 You crafted the heart together! Happy monthsary!');
  log('💗✨ The 10 pieces became one heart. Happy monthsary, rets & luna!');
@@ -147,7 +147,7 @@ function connectBroker(){try{
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
     if(m.t==='craft'){craftHeart(false)}
-    if(m.t==='give'){if(m.id==='shard'||m.id==='mypiece'){addItem(m.id,true);got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);if(m.id==='wholeheart'&&role==='boy')playEnding();log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter();if(m.id==='letter2')openSecondLetter()}}
+    if(m.t==='give'){if(m.id==='shard'||m.id==='mypiece'){addItem(m.id,true);got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);if(m.id==='wholeheart'&&role==='boy'){if(!localStorage.getItem('nov31_ending_seen')){localStorage.setItem('nov31_ending_seen','1');publish({t:'ending'});playEnding()}}log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter();if(m.id==='letter2')openSecondLetter()}}
     if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
     if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='heart'){const h=hearts.find(h=>h.id===m.id);if(h)collect(h,m.name)}
@@ -155,7 +155,7 @@ function connectBroker(){try{
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
     if(m.t==='drop'&&m.d)groundDrops.push(m.d);
  if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
- if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+ if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -172,14 +172,14 @@ if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'p
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='craft'){craftHeart(false)}
-if(m.t==='give'){if(m.id==='shard'||m.id==='mypiece'){addItem(m.id,true);got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);if(m.id==='wholeheart'&&role==='boy')playEnding();log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter();if(m.id==='letter2')openSecondLetter()}}
+if(m.t==='give'){if(m.id==='shard'||m.id==='mypiece'){addItem(m.id,true);got.add(10);questUI();log('💎 '+m.name+' gave you rets heart piece! ('+got.size+'/10)');if(got.size===10)showCraft()}else{if(m.id==='letter'&&inventory.some(i=>i.id==='letter'))return;addItem(m.id,true);if(m.id==='wholeheart'&&role==='boy'){if(!localStorage.getItem('nov31_ending_seen')){localStorage.setItem('nov31_ending_seen','1');publish({t:'ending'});playEnding()}}log('🎁 '+m.name+' gave you '+ITEMS[m.id].name+'!');if(m.id==='letter')openQuestLetter();if(m.id==='letter2')openSecondLetter()}}
 if(m.t==='cmd'){runCommand(m.cmd,m.arg,false,m.name)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
 if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
 if(m.t==='drop'&&m.d)groundDrops.push(m.d);
  if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
- if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role)}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+ if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){questStarted=true;log('💗 Quest started!')} if(m.t==='reset'){try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -227,9 +227,10 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
   db.textContent='🧋 Drink';db.style.width='auto';db.onclick=drinkItem;el.appendChild(db)}
  if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑';tb.title='Throw away held item';
  tb.onclick=throwItem;el.appendChild(tb)}
+ for(let s=inventory.length;s<10;s++){const e=document.createElement('button');e.textContent='·';e.disabled=true;e.style.opacity=.35;el.appendChild(e)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
 const QUEST=['wholeheart','letter','letter2','shard','heartpiece','rubiks','herpiece','mypiece'];
-function addItem(id,gifted){if(['herpiece','mypiece','wholeheart'].includes(id)&&inventory.some(i=>i.id===id))return;if(inventory.length>=5){const ni=inventory.findIndex(i=>!QUEST.includes(i.id));
+function addItem(id,gifted){if(['herpiece','mypiece','wholeheart'].includes(id)&&inventory.some(i=>i.id===id))return;if(inventory.length>=10){const ni=inventory.findIndex(i=>!QUEST.includes(i.id));
  if(QUEST.includes(id)&&ni>=0)inventory.splice(ni,1);else{log('🎒 Inventory full (5)');return}}
  const ex=['heartpiece','rubiks'].includes(id)?inventory.find(i=>i.id===id):null;
  if(ex){ex.count=(ex.count||1)+1;heldIdx=inventory.indexOf(ex)}else{inventory.push({id:id,gifted:!!gifted,count:1});heldIdx=inventory.length-1}invUI();
@@ -244,7 +245,7 @@ function drinkItem(){const it=inventory[heldIdx];if(!it||it.id!=='milktea')retur
   inventory.splice(heldIdx,1);heldIdx=-1;invUI();
   me.action='*drinks milktea* 🧋';me.actionT=Date.now()+3500;log('🧋 You drank the milktea');
   publish({t:'action',text:'*drinks milktea* 🧋'})}
-function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2')){log('💌 This letter is yours to keep');return}const gid=it.id;
+function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece','wholeheart'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2')){log('💌 This letter is yours to keep');return}const gid=it.id;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives '+ITEMS[gid].name.toLowerCase()+' to '+(role==='boy'?'luna':'rets')+'*';me.actionT=Date.now()+3500;
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
  publish({t:'give',id:gid});setTimeout(()=>publish({t:'give',id:gid}),600);setTimeout(()=>publish({t:'give',id:gid}),1400);publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
@@ -298,7 +299,8 @@ const COMMANDS={
  'photo':{icon:'📸✨',text:'takes a photo with',target:true}};
 let bursts=[];
 function runCommand(name,arg,fromMe,who){
- if(name==='ending'){if(fromMe)playEnding();return true}
+ if(name==='cutscene'){if(fromMe&&localStorage.getItem('nov31_ending_seen'))playEnding();else if(fromMe)log('💗 Finish the quest first!');return true}
+ if(name==='ending'){if(fromMe&&role==='boy')playEnding();return true}
  if(name==='wholeheart'){if(fromMe&&role==='boy'){addItem('wholeheart',true)}return true}
  if(name==='reset'){if(fromMe&&role==='boy')resetAll();return true}
  if(name==='partofme'){if(fromMe)partOfMe();else{partnerSparkleUntil=Date.now()+5000;log('✨💗 '+who+' got '+(who==='luna'?'luna':'rets')+'\'s heart piece!')}return true}
@@ -597,7 +599,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     if(Math.hypot(me.x-c.x,me.y-c.y)<80)
       nearSpot={label:'Pet the cat',action:'*pets the cat*',cat:true}}
   const heldIt=inventory[heldIdx];
-  if(heldIt&&['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
+  if(heldIt&&['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece','wholeheart'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
   const ib=document.getElementById('interact');
   if(nearSpot){ib.style.display='block';ib.textContent='✨ '+nearSpot.label+' (E)'}
   else ib.style.display='none';
@@ -634,7 +636,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
 frame();questUI();
 if(role==='boy'){inventory.push({id:'letter'});inventory.push({id:'letter2'});heldIdx=0}
 
-invUI();log(role==='boy'?'You are rets, waiting in the cherry grove. Quest: find 10 heart pieces together!'
+invUI();log(role==='boy'?'You are rets, waiting in the café. Quest: find 10 heart pieces together!'
   :'You are luna. Find rets, then hunt the 10 heart pieces!');
 </script><div style="position:fixed;right:10px;bottom:10px;z-index:999;display:flex;gap:6px">
 <button id="musicBtn" onclick="toggleMusic()">🎵 Music</button></div>
@@ -703,4 +705,4 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0127</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0145</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script></body></html>
