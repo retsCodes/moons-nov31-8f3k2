@@ -174,14 +174,24 @@ function checkName(){const v=norm($('name').value);
 function hint(id){const e=$(id);e.style.display=e.style.display=='block'?'none':'block'}
 function nextQ(n){for(let i=1;i<=5;i++)$('q'+i).style.display=i==n?'block':'none';
  $('qprog').textContent='Question '+n+' of 5';$('qbar').style.width=(n*20)+'%'}
-function wrongQ(eid){$(eid).textContent='Hmm, the real girlfriend would know this 👀';shake('s2')}
-function checkQ1(v){if(v=='7/11')nextQ(2);else wrongQ('e2')}
+function wrongQ(eid,msg){$(eid).textContent=msg||'Hmm, the real girlfriend would know this 👀';shake('s2')}
+function checkQ1(v){if(v=='7/11')nextQ(2);
+ else if(v=='canteen')wrongQ('e2','nope that was our first hangout with circle');
+ else if(v=='cathedral')wrongQ('e2','first date but not first hangout');
+ else if(v=='mars')wrongQ('e2','future plan pana siya');
+ else wrongQ('e2')}
 function checkQ2(){const ok=$('qm').value=='11'&&$('qd').value=='31'&&$('qy').value=='2026'&&$('qh').value=='7'&&$('qmin').value=='45'&&$('qampm').value=='PM';
- if(ok)nextQ(3);else wrongQ('e3')}
-function checkQ3(){if(norm($('a3').value)=='rich dvee vincent barata cuizon')nextQ(4);else wrongQ('e4')}
-function checkQ4(){if(norm($('a4').value)=='tsuki')nextQ(5);else wrongQ('e5')}
-function checkQ5(){const parts=$('a5').value.split(',').map(x=>norm(x));
- if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}go('s3')}else wrongQ('e6')}
+ if(ok)nextQ(3);
+ else if($('qm').value=='12'&&$('qd').value=='1'&&$('qy').value=='2026'&&$('qh').value=='7'&&$('qmin').value=='45'&&$('qampm').value=='PM')wrongQ('e3','di lagii, 31 to bahalakajan');
+ else if($('qampm').value=='AM')wrongQ('e3','ay sige kay hayag man to nga time');
+ else wrongQ('e3')}
+function checkQ3(){const v=norm($('a3').value);
+ if(v=='rich dvee vincent barata cuizon')nextQ(4);
+ else if(v=='rich dvee vincent cuizon'||v=='rich dvee vincent b cuizon'||v=='rich dvee vincent b. cuizon')wrongQ('e4','para fair sa imo e full name sad akoa');
+ else wrongQ('e4')}
+function checkQ4(){if(norm($('a4').value)=='tsuki')nextQ(5);else wrongQ('e5','ayyy end streak oi')}
+function checkQ5(){const parts=$('a5').value.split(/[\s,]+/).map(x=>norm(x)).filter(Boolean);
+ if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}go('s3')}else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
 const start=new Date('2026-12-01T19:45:00+08:00');
 setInterval(()=>{let d=Math.max(0,Date.now()-start);$('cd').textContent=Math.floor(d/864e5);$('ch').textContent=Math.floor(d/36e5)%24;$('cm').textContent=Math.floor(d/6e4)%60;$('cs').textContent=Math.floor(d/1e3)%60},500);
 function openLetter(){const e=$('env');e.style.animation='envOpen .7s ease';setTimeout(()=>{$('letter').style.display='block';e.textContent='💖'},450);const b=$('letterNext');b.disabled=false;b.style.opacity=1}
