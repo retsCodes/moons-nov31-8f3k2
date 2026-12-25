@@ -218,7 +218,7 @@ function checkQ3(){const v=norm($('a3').value);
  if(v=='rich dvee vincent barata cuizon')nextQ(2);
  else if(v=='rich dvee vincent cuizon'||v=='rich dvee vincent b cuizon'||v=='rich dvee vincent b. cuizon')wrongQ('e4','para fair sa imo e full name sad akoa');
  else wrongQ('e4')}
-function checkQ4(){if(norm($('a4').value)=='tsuki'){try{localStorage.setItem('nov31_verified','1')}catch(e){}showLoading(()=>revealTransition())}else wrongQ('e5','ayyy end streak oi')}
+function checkQ4(){if(norm($('a4').value)=='tsuki'){try{localStorage.setItem('nov31_verified','1')}catch(e){}revealTransition()}else wrongQ('e5','ayyy end streak oi')}
 function checkQ5(){const parts=$('a5').value.split(/[\s,]+/).map(x=>norm(x)).filter(Boolean);
  if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh']))nextQ(5);else if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeah']))wrongQ('e6','ang exacttt jud (with double h sa end)');else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
 const start=new Date('2026-12-01T19:45:00+08:00');
