@@ -26,7 +26,7 @@ html,body{height:100%}
 h1{font-size:19px;margin:2px 0}
 #status,#quest{font-size:13px;margin:1px 0}
 canvas{width:min(100%,calc((100dvh - 555px)*1.4545));min-width:260px}
-#inventory{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center;margin:4px 0}
+#inventory{display:grid;grid-template-columns:repeat(5,minmax(44px,52px));gap:6px;justify-content:center;margin:4px 0}
 #inventory button{width:44px;height:44px;padding:0;font-size:22px;background:#fff;color:#5b3a42;border:2px solid #f2c6d3;border-radius:12px}
 #inventory button.held{border-color:#d16b8c;background:#ffe9f0;box-shadow:0 0 0 2px #f2c6d3}
 #emotes{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
@@ -227,7 +227,6 @@ function invUI(){const el=document.getElementById('inventory');el.innerHTML='';
   db.textContent='🧋 Drink';db.style.width='auto';db.onclick=drinkItem;el.appendChild(db)}
  if(heldIdx>=0){const tb=document.createElement('button');tb.textContent='🗑 Drop';tb.title='Drop held item';tb.style.cssText='grid-column:1/-1;width:auto;justify-self:center;padding:8px 18px';
  tb.onclick=throwItem;el.appendChild(tb)}
- for(let s=inventory.length;s<10;s++){const e=document.createElement('button');e.textContent='·';e.disabled=true;e.style.opacity=.35;el.appendChild(e)}
  if(!inventory.length)el.innerHTML='<small>Inventory empty — grab a milktea, cake, coffee, or pick flowers in the garden</small>'}
 const QUEST=['wholeheart','letter','letter2','shard','heartpiece','rubiks','herpiece','mypiece'];
 function addItem(id,gifted){if(['herpiece','mypiece','wholeheart'].includes(id)&&inventory.some(i=>i.id===id))return;if(inventory.length>=10){const ni=inventory.findIndex(i=>!QUEST.includes(i.id));
@@ -706,7 +705,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0204</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0211</div><script>/*musicDefault*/addEventListener('load',()=>{try{startMusic()}catch(e){}});document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;try{startMusic()}catch(err){}document.removeEventListener('pointerdown',once)});</script><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();try{startMusic()}catch(e){}};</script></body></html>
