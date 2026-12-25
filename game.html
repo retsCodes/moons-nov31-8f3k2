@@ -143,7 +143,7 @@ function connectBroker(){try{
     if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
       
       if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});
-        log('💗 '+m.name+' joined!')}}
+        if(window.__started)log('💗 '+m.name+' joined!');else window.__pendingJoin=m.name}}
     if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};
       partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
     if(m.t==='craft'){craftHeart(false)}
@@ -168,7 +168,7 @@ ntfyWs.onerror=()=>setStatus('Connection trouble — exploring still works, sync
 }catch(e){setStatus('Offline mode — exploring works, live sync unavailable.')}}
 function handleMsg(m){if(!m||m.role===role)return;partnerSeen=Date.now();
 if(m.t==='pos'||m.t==='hello'){partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
-if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});log('💗 '+m.name+' joined!')}}
+if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});if(window.__started)log('💗 '+m.name+' joined!');else window.__pendingJoin=m.name}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
     if(m.t==='craft'){craftHeart(false)}
@@ -708,4 +708,4 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
 </script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0221</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
- <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();try{startMusic()}catch(e){}};</script></body></html>
+ <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script></body></html>
