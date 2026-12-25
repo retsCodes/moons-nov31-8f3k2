@@ -139,7 +139,7 @@ Love ko ba to?? YES, YEP, YEAHH</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-addEventListener('load',()=>{renderNav();try{if(localStorage.getItem('nov31_verified')==='1'){PAGES.forEach(p=>visited.add(p[0]));go('s0')}}catch(e){}});
+addEventListener('load',()=>{renderNav();try{if(localStorage.getItem('nov31_verified')==='1'){PAGES.forEach(p=>visited.add(p[0]));document.getElementById('musicBox').style.display='flex';go('s0')}}catch(e){}});
 
 const PAGES=[['s1','Verify'],['s2','Questions'],['s3','Timer'],['s4','Gallery'],['s4b','Gallery 2'],['s5','Letter'],['s6','Premium'],['s7','Receipt'],['s8','???']];
 let visited=new Set(['s1']),currentPage='s1';
@@ -166,7 +166,7 @@ function go(id){if(visited.has(id))goRaw(id);else showLoading(()=>goRaw(id))}
 function shake(id){const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 const norm=v=>v.toLowerCase().replace(/\s+/g,' ').trim();
 function checkName(){const v=norm($('name').value);
- if(v=='rets dev mode activate'){PAGES.forEach(p=>visited.add(p[0]));go('s0');return}
+ if(v=='rets dev mode activate'){PAGES.forEach(p=>visited.add(p[0]));document.getElementById('musicBox').style.display='flex';go('s0');return}
  if(v=='crystel capin luna'){go('s2');return}
  if(v=='crystel c luna'||v=='crystel c. luna'){$('e1').textContent='ang middle initial e full plis uwu';shake('s1');return}
  if(v=='crystel luna'){$('e1').textContent='you forgot your cutie middle name fo uwu';shake('s1');return}
@@ -191,7 +191,7 @@ function checkQ3(){const v=norm($('a3').value);
  else wrongQ('e4')}
 function checkQ4(){if(norm($('a4').value)=='tsuki')nextQ(5);else wrongQ('e5','ayyy end streak oi')}
 function checkQ5(){const parts=$('a5').value.split(/[\s,]+/).map(x=>norm(x)).filter(Boolean);
- if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}go('s3')}else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
+ if(JSON.stringify(parts)==JSON.stringify(['yes','yep','yeahh'])){try{localStorage.setItem('nov31_verified','1')}catch(e){}revealTransition()}else wrongQ('e6','ang isda ata na remember niya guys 😔🙏')}
 const start=new Date('2026-12-01T19:45:00+08:00');
 setInterval(()=>{let d=Math.max(0,Date.now()-start);$('cd').textContent=Math.floor(d/864e5);$('ch').textContent=Math.floor(d/36e5)%24;$('cm').textContent=Math.floor(d/6e4)%60;$('cs').textContent=Math.floor(d/1e3)%60},500);
 function openLetter(){const e=$('env');e.style.animation='envOpen .7s ease';setTimeout(()=>{$('letter').style.display='block';e.textContent='💖'},450);const b=$('letterNext');b.disabled=false;b.style.opacity=1}
@@ -207,7 +207,7 @@ function confetti(){const cols=['#f2608a','#ffd166','#8ecae6','#b8f1cc','#e0aaff
 function renew(){setTimeout(confetti,visited.has('s7')?100:2000);const y=$('yes');y.style.fontSize='17px';y.style.padding='14px 22px';
  $('yesPicSlot').appendChild($('yesPic'));$('yesPic').style.display='block';$('receipt').style.display='block';$('nextBtn').style.display='block';go('s7');$('no').style.display='none';$('noPic').style.display='none'}
 function showFinal(){go('s8');$('finalPic').style.display='block';$('toGame').style.display='block';setTimeout(confetti,visited.has('s8')?100:2000)}
-</script><div style="position:fixed;right:12px;bottom:12px;z-index:999;display:flex;gap:6px;align-items:center">
+</script><div id="musicBox" style="position:fixed;right:12px;bottom:12px;z-index:999;display:none;gap:6px;align-items:center">
 <button class="ghost" style="padding:10px 12px" onclick="prevTrack()">⏮</button>
 <button id="musicBtn" class="ghost" style="padding:10px 14px" onclick="toggleMusic()">🎵 Music 1</button>
 <button class="ghost" style="padding:10px 12px" onclick="nextTrack()">⏭</button></div>
@@ -247,4 +247,12 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  if(e.key!=='Enter')return;const a=document.activeElement;
  if(a&&a.tagName==='INPUT'){e.preventDefault();
   const card=a.closest('.card');const btn=card&&card.querySelector('button:not(.ghost)');
-  if(btn)btn.click()}});</script></body></html>
+  if(btn)btn.click()}});</script><div id="revealOv" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#241a45,#3b2a5d);z-index:98;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">
+ <div id="revealTxt" style="font-family:Georgia,serif;font-style:italic;font-size:30px;opacity:0;transition:opacity 1.2s">identity confirmed 💗</div></div>
+ <script>function revealTransition(){const o=document.getElementById('revealOv'),t=document.getElementById('revealTxt');
+ o.style.display='flex';requestAnimationFrame(()=>t.style.opacity=1);
+ setTimeout(()=>{t.style.opacity=0},1600);
+ setTimeout(()=>{t.textContent='welcome, pretty 🌷';t.style.opacity=1;
+  document.getElementById('musicBox').style.display='flex';
+  try{bgm.volume=0;startMusic();let v=0;const f=setInterval(()=>{v+=.05;bgm.volume=Math.min(1,v);if(v>=1)clearInterval(f)},120)}catch(e){}},2800);
+ setTimeout(()=>{o.style.display='none';goRaw('s3')},4600)}</script></body></html>
