@@ -304,7 +304,7 @@ function runCommand(name,arg,fromMe,who){
  if(name==='cutscene'){if(fromMe&&localStorage.getItem('nov31_ending_seen'))playEnding();else if(fromMe)log('💗 Finish the quest first!');return true}
  if(name==='ending'){if(fromMe&&role==='boy')playEnding();return true}
  if(name==='wholeheart'){if(fromMe&&role==='boy'){addItem('wholeheart',true)}return true}
- if(name==='givehearts'){if(fromMe&&role==='boy'){publish({t:'givehearts'});log('💗 Sent luna 8 heart pieces')}else if(!fromMe&&role==='girl'){for(let i=1;i<=8;i++)got.add(i);questStarted=true;questUI();if(!inventory.some(i=>i.id==='heartpiece'))addItem('heartpiece');const hp=inventory.find(i=>i.id==='heartpiece');if(hp)hp.count=8;invUI();log('💗 You got 8 heart pieces!')}return true}
+ if(name==='givehearts'){if(fromMe&&role==='boy'){publish({t:'cmd',cmd:'givehearts'});log('💗 Sent luna 8 heart pieces')}else if(!fromMe&&role==='girl'){for(let i=1;i<=8;i++)got.add(i);questStarted=true;questUI();if(!inventory.some(i=>i.id==='heartpiece'))addItem('heartpiece');const hp=inventory.find(i=>i.id==='heartpiece');if(hp)hp.count=8;invUI();log('💗 You got 8 heart pieces!')}return true}
  if(name==='reset'){if(fromMe&&role==='boy')resetAll();return true}
  if(name==='partofme'){if(fromMe)partOfMe();else{partnerSparkleUntil=Date.now()+5000;log('✨💗 '+who+' got '+(who==='luna'?'luna':'rets')+'\'s heart piece!')}return true}
  const c=COMMANDS[name];if(!c)return false;
