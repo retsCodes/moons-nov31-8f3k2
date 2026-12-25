@@ -247,7 +247,7 @@ function drinkItem(){const it=inventory[heldIdx];if(!it||it.id!=='milktea')retur
   inventory.splice(heldIdx,1);heldIdx=-1;invUI();
   me.action='*drinks milktea* 🧋';me.actionT=Date.now()+3500;log('🧋 You drank the milktea');
   publish({t:'action',text:'*drinks milktea* 🧋'})}
-function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','wholeheart'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2')){log('💌 This letter is yours to keep');return}const gid=it.id;
+function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece','wholeheart'].includes(it.id))return;if(role==='girl'&&(it.id==='letter'||it.id==='letter2'||it.id==='heartpiece')){log(it.id==='heartpiece'?'💗 This heart piece is yours to keep':'💌 This letter is yours to keep');return}const gid=it.id;
  inventory.splice(heldIdx,1);heldIdx=-1;invUI();me.action='*gives '+ITEMS[gid].name.toLowerCase()+' to '+(role==='boy'?'luna':'rets')+'*';me.actionT=Date.now()+3500;
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
  const _gid=Date.now()+'-'+Math.random();publish({t:'give',id:gid,gid:_gid});setTimeout(()=>publish({t:'give',id:gid,gid:_gid}),600);setTimeout(()=>publish({t:'give',id:gid,gid:_gid}),1400);publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
@@ -602,7 +602,7 @@ function frame(){requestAnimationFrame(frame);ctx.setTransform(1.5,0,0,1.5,0,0);
     if(Math.hypot(me.x-c.x,me.y-c.y)<80)
       nearSpot={label:'Pet the cat',action:'*pets the cat*',cat:true}}
   const heldIt=inventory[heldIdx];
-  if(heldIt&&['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','wholeheart'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
+  if(heldIt&&['flowers','letter','letter2','shard','herpiece','mypiece','rubiks','heartpiece','wholeheart'].includes(heldIt.id)&&partner&&Date.now()-partnerSeen<9000&&partner.map===me.map&&Math.hypot(partner.x-me.x,partner.y-me.y)<110)nearSpot={label:'Give '+ITEMS[heldIt.id].name+' to '+(role==='boy'?'luna':'rets'),action:'__give__',give:true};
   const ib=document.getElementById('interact');
   if(nearSpot){ib.style.display='block';ib.textContent='✨ '+nearSpot.label+' (E)'}
   else ib.style.display='none';
@@ -709,7 +709,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0432</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0439</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script></body></html>
