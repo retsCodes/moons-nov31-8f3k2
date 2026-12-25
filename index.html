@@ -285,4 +285,4 @@ function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}
  setTimeout(()=>{t.textContent='Happy monthsary Moons';t.style.opacity=1;
   document.getElementById('musicBox').style.display='flex';
   try{bgm.volume=0;startMusic();let v=0;const f=setInterval(()=>{v+=.05;bgm.volume=Math.min(1,v);if(v>=1)clearInterval(f)},120)}catch(e){}},2800);
- setTimeout(()=>{o.style.display='none';goRaw('s3')},4600)}</script></body></html>
+ setTimeout(()=>{o.style.display='none';goRaw('s3')},4600)}</script><script>/*preloadTrack*/addEventListener('load',()=>{try{bgm.src=TRACKS[0];bgm.preload='auto';bgm.load()}catch(e){}})</script></body></html>
