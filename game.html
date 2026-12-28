@@ -659,7 +659,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVEKEY));
  if(s){me.map=s.map;me.x=s.x;me.y=s.y;(s.got||[]).forEach(id=>got.add(id));
   if(s.inv&&s.inv.length){inventory.length=0;s.inv.forEach(i=>inventory.push(i));heldIdx=0;invUI()}
   if(s.partUsed)partUsed=true;if(s.qs)questStarted=true;questUI()}}catch(e){}
-setInterval(()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(
+setInterval(()=>{try{if(!window.__publishBlocked)localStorage.setItem(SAVEKEY,JSON.stringify(
  {map:me.map,x:me.x,y:me.y,got:[...got],inv:inventory,partUsed:partUsed,qs:questStarted}))}catch(e){}},1000);
 const _resetAll=resetAll;
 resetAll=function(){localStorage.removeItem(SAVEKEY);_resetAll()};
@@ -709,7 +709,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1028</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1031</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script><script>/*sessionLock*/window._sid=Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -717,5 +717,4 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  setInterval(()=>{try{if(localStorage.getItem('nov31_active_'+role)!==window._sid){
   if(!window.__superseded){window.__superseded=true;log('⚠️ Newer tab took over — this tab paused. Close it.')}
   window.__publishBlocked=true}else window.__publishBlocked=false}catch(e){}},1000);
- addEventListener('storage',e=>{if(e.key==='nov31_save_v2_'+role&&e.newValue&&window.__superseded){
-  try{const s=JSON.parse(e.newValue);if(s.map)me.map=s.map;if(s.x)me.x=s.x;if(s.y)me.y=s.y}catch(err){}}});</script></body></html>
+</script></body></html>
