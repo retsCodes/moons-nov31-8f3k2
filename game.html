@@ -205,7 +205,7 @@ function initSupabase(){try{
   publish({t:'hello'})}});
 }catch(e){}}
 initSupabase();
-function publish(o){const s=JSON.stringify(Object.assign({sid:window._sid||(window._sid=Math.random().toString(36).slice(2)),role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir,held:inventory[heldIdx]?inventory[heldIdx].id:null},o));
+function publish(o){if(window.__publishBlocked)return;const s=JSON.stringify(Object.assign({sid:window._sid||(window._sid=Math.random().toString(36).slice(2)),role:role,name:me.name,map:me.map,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir,held:inventory[heldIdx]?inventory[heldIdx].id:null},o));
 if(sbChan&&sbConnected)sbChan.send({type:'broadcast',event:'msg',payload:JSON.parse(s)});
 else if(peerConn&&peerConn.open)peerConn.send(s);
 else if(client&&client.connected)client.publish(topic,s);
@@ -709,7 +709,13 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261226-0847</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1028</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
- <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script></body></html>
+ <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script><script>/*sessionLock*/window._sid=Date.now()+'-'+Math.random().toString(36).slice(2);
+ try{localStorage.setItem('nov31_active_'+role,window._sid)}catch(e){}
+ setInterval(()=>{try{if(localStorage.getItem('nov31_active_'+role)!==window._sid){
+  if(!window.__superseded){window.__superseded=true;log('⚠️ Newer tab took over — this tab paused. Close it.')}
+  window.__publishBlocked=true}else window.__publishBlocked=false}catch(e){}},1000);
+ addEventListener('storage',e=>{if(e.key==='nov31_save_v2_'+role&&e.newValue&&window.__superseded){
+  try{const s=JSON.parse(e.newValue);if(s.map)me.map=s.map;if(s.x)me.x=s.x;if(s.y)me.y=s.y}catch(err){}}});</script></body></html>
