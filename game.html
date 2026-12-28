@@ -648,7 +648,7 @@ let trackI=0,musicOn=false;const bgm=new Audio();bgm.loop=true;
 function setTrack(i){trackI=(i+TRACKS.length)%TRACKS.length;bgm.src=TRACKS[trackI];
  document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music';if(musicOn)bgm.play()}
 function musicLabel(){document.getElementById('musicBtn').textContent=(musicOn?'🔇 ':'🎵 ')+'Music'}function startMusic(){if(window.__musicUserPaused||musicOn)return;if(!bgm.src)bgm.src=TRACKS[trackI];const p=bgm.play();musicOn=true;musicLabel();if(p&&p.catch)p.catch(()=>{musicOn=false;musicLabel()})}function toggleMusic(){if(musicOn){bgm.pause();musicOn=false;window.__musicUserPaused=true}else{window.__musicUserPaused=false;startMusic()}musicLabel()}
-function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>function resetAll(){
+function nextTrack(){setTrack(trackI+1)}function prevTrack(){setTrack(trackI-1)}</script><script>function resetAll(){/*killTabs*/try{localStorage.setItem('nov31_kill_'+role,window._sid+':'+Date.now())}catch(e){}
  try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen');window.__musicUserPaused=false}catch(e){}
  try{publish({t:'reset'})}catch(e){}
  setTimeout(()=>location.reload(),350)}
@@ -709,7 +709,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1031</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1035</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script><script>/*sessionLock*/window._sid=Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -717,4 +717,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  setInterval(()=>{try{if(localStorage.getItem('nov31_active_'+role)!==window._sid){
   if(!window.__superseded){window.__superseded=true;log('⚠️ Newer tab took over — this tab paused. Close it.')}
   window.__publishBlocked=true}else window.__publishBlocked=false}catch(e){}},1000);
-</script></body></html>
+</script><script>addEventListener('storage',e=>{
+ if(e.key==='nov31_kill_'+role&&e.newValue&&!e.newValue.startsWith(window._sid)){
+  document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>Tab closed by /reset</h2><p>Use the newest tab.</p></div>';
+  window.__publishBlocked=true}});</script></body></html>
