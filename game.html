@@ -143,7 +143,7 @@ function connectBroker(){try{
     if(m.t==='pos'||m.t==='hello'){if(m.sid){const ts=parseInt(m.sid)||0;
    if(window.__partnerSidTs&&ts<window.__partnerSidTs&&Date.now()-(window.__partnerLockSeen||0)<5000)return;
    if(ts>=window.__partnerSidTs||Date.now()-(window.__partnerLockSeen||0)>=5000){window.__partnerSidTs=ts;window.__partnerLockSeen=Date.now()}}
-  partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
+  partner=partner||{};Object.assign(partner,m);if(m.q&&questStarted){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
       
       if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});
         if(window.__started)log('💗 '+m.name+' joined!');else window.__pendingJoin=m.name}}
@@ -158,7 +158,7 @@ function connectBroker(){try{
       partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
     if(m.t==='drop'&&m.d)groundDrops.push(m.d);
  if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
- if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){questStarted=true;questUI();log('💗 Quest started!')} if(m.t==='reset'){window.__resetting=1;try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
+ if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){got.clear();questStarted=true;questUI();log('💗 Quest started!')} if(m.t==='reset'){window.__resetting=1;try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}});
   client.on('error',()=>{if(brokerIdx<brokers.length-1){brokerIdx++;try{client.end(true)}catch(e){}connectBroker()}
     else connectNtfy()});
 }catch(e){if(brokerIdx<brokers.length-1){brokerIdx++;connectBroker()}
@@ -173,7 +173,7 @@ function handleMsg(m){if(!m||m.role===role)return;partnerSeen=Date.now();
 if(m.t==='pos'||m.t==='hello'){if(m.sid){const ts=parseInt(m.sid)||0;
    if(window.__partnerSidTs&&ts<window.__partnerSidTs&&Date.now()-(window.__partnerLockSeen||0)<5000)return;
    if(ts>=window.__partnerSidTs||Date.now()-(window.__partnerLockSeen||0)>=5000){window.__partnerSidTs=ts;window.__partnerLockSeen=Date.now()}}
-  partner=partner||{};Object.assign(partner,m);if(m.q){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
+  partner=partner||{};Object.assign(partner,m);if(m.q&&questStarted){let ch=false;m.q.forEach(id=>{if(!got.has(id)){got.add(id);ch=true}});if(ch)questUI()}
 if(m.t==='hello'){setStatus(partner.name+' joined the park! 💗');publish({t:'pos',q:[...got]});if(window.__started)log('💗 '+m.name+' joined!');else window.__pendingJoin=m.name}}
 if(m.t==='chat'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.bubble=m.text;partner.bubbleT=Date.now()+5000;log(m.name+': '+m.text)}
 if(m.t==='emote'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.emote=m.idx;partner.emoteT=Date.now()+4000;log(m.name+' sent an emote')}
@@ -185,7 +185,7 @@ if(m.t==='heart'){const hh=hearts.find(x=>x.id===m.id);if(hh)collect(hh,m.name)}
 if(m.t==='action'){partner=partner||{name:m.name,x:200,y:200,map:me.map};partner.action=m.text;partner.actionT=Date.now()+3500;log(m.name+' '+m.text)}
 if(m.t==='drop'&&m.d)groundDrops.push(m.d);
  if(m.t==='pickup'&&m.d){const i=groundDrops.findIndex(d=>d.id===m.d.id&&Math.abs(d.x-m.d.x)<5&&Math.abs(d.y-m.d.y)<5);if(i>=0)groundDrops.splice(i,1)}
- if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){questStarted=true;questUI();log('💗 Quest started!')} if(m.t==='reset'){window.__resetting=1;try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
+ if(m.t==='ending'){localStorage.setItem('nov31_ending_seen','1');playEnding()} if(m.t==='queststart'){got.clear();questStarted=true;questUI();log('💗 Quest started!')} if(m.t==='reset'){window.__resetting=1;try{localStorage.removeItem('nov31_save_v2_'+role);localStorage.removeItem('nov31_ending_seen')}catch(e){}location.reload()} if(m.t==='bye'){setStatus(m.name+' left the park.');log(m.name+' left.')}}
 
 let peerConn=null;
 function initPeer(){try{
@@ -258,7 +258,7 @@ function giveFlowers(){const it=inventory[heldIdx];if(!it||!['flowers','letter',
  log('🎁 You gave '+ITEMS[gid].name+' to '+(role==='boy'?'luna':'rets'));
  const _gid=Date.now()+'-'+Math.random();publish({t:'give',id:gid,gid:_gid});setTimeout(()=>publish({t:'give',id:gid,gid:_gid}),600);setTimeout(()=>publish({t:'give',id:gid,gid:_gid}),1400);publish({t:'action',text:'*gives '+ITEMS[gid].name.toLowerCase()+'*'});}
 
-function openQuestLetter(){if(role==='girl'&&!questStarted){questStarted=true;questUI();publish({t:'queststart'});log('💗 Quest started! Find the heart pieces!')}let d=document.getElementById('questLetter');
+function openQuestLetter(){if(role==='girl'&&!questStarted){got.clear();questStarted=true;questUI();publish({t:'queststart'});log('💗 Quest started! Find the heart pieces!')}let d=document.getElementById('questLetter');
  if(!d){d=document.createElement('div');d.id='questLetter';
   d.style.cssText='position:fixed;inset:0;background:rgba(91,58,66,.82);display:flex;align-items:center;justify-content:center;z-index:10;padding:14px';
   d.innerHTML='<div style="background:#fff8f0;border-radius:20px;max-width:440px;width:100%;padding:22px;text-align:left">'
@@ -715,7 +715,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261230-1847</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261230-1850</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script><script>/*sessionLock*/window._sid=Date.now()+'-'+Math.random().toString(36).slice(2);
