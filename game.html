@@ -94,7 +94,7 @@ const hearts=[
  {id:7,map:'cafe',x:510,y:275},{id:8,map:'park',x:1100,y:620},
 ];
 const got=new Set();let questStarted=false;
-function questUI(){document.getElementById('quest').style.display=questStarted?'block':'none';document.getElementById('quest').textContent=
+function questUI(){const _cb=document.getElementById('craftBtn');if(_cb&&got.size<10)_cb.style.display='none';document.getElementById('quest').style.display=questStarted?'block':'none';document.getElementById('quest').textContent=
   '💗 Quest: collect 10 heart pieces together — '+got.size+'/10';
   if(got.size===10&&!questDone){log('💎 All 10 pieces found! Craft the heart together!');showCraft()}}
 
@@ -715,7 +715,7 @@ function angelicSnd(){try{const AC2=new(window.AudioContext||window.webkitAudioC
  g.gain.exponentialRampToValueAtTime(.14,AC2.currentTime+i*.18+.3);
  g.gain.exponentialRampToValueAtTime(.001,AC2.currentTime+i*.18+1.6);
  o.connect(g);g.connect(AC2.destination);o.start(AC2.currentTime+i*.18);o.stop(AC2.currentTime+i*.18+1.7)})}catch(e){}}
-</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261228-1038</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
+</script><div id='gameVersion' style='position:fixed;left:8px;top:8px;z-index:999;font-size:11px;opacity:.55'>v261230-1831</div><div id="startOverlay" style="position:fixed;inset:0;background:rgba(36,26,69,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff">
  <div style="font-size:54px">🌙</div><h1 style="margin:0;font-family:Georgia,serif;font-style:italic">To Her</h1>
  <button id="startBtn" style="font-size:20px;padding:16px 34px">▶ Start Game</button></div>
  <script>document.getElementById('startBtn').onclick=()=>{document.getElementById('startOverlay').remove();window.__started=true;try{startMusic()}catch(e){}log('💗 You joined the game!');if(window.__pendingJoin)log('💗 '+window.__pendingJoin+' joined!')};</script><script>/*sessionLock*/window._sid=Date.now()+'-'+Math.random().toString(36).slice(2);
